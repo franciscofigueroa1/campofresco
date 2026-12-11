@@ -62,4 +62,18 @@
 
     <string name="titulo_mis_pedidos">Mis Pedidos</string>
     <string name="historial_vacio_msg">Aún no has realizado pedidos en Campo Fresco.</string>
+
+    <string name="titulo_mapa_retiro">Ubicación de Retiro</string>
+    <string name="subtitulo_mapa_retiro">GPS y mapa interactivo Campo Fresco</string>
+    <string name="mapa_instruccion">Toca el mapa o usa tu GPS para fijar el punto de retiro</string>
+    <string name="mapa_punto_local_fijado">Punto fijado en el local Verdulería Campo Fresco</string>
+    <string name="mapa_punto_manual_fijado">Punto de retiro actualizado en el mapa</string>
+    <string name="btn_usar_mi_gps">Usar mi GPS</string>
+    <string name="btn_retiro_en_local">Retiro en local</string>
+    <string name="hint_referencia_retiro">Referencia o dirección de retiro</string>
+    <string name="btn_confirmar_ubicacion">Confirmar punto de retiro</string>
+    <string name="gps_buscando">Consultando coordenadas GPS del dispositivo...</string>
+    <string name="gps_ubicacion_obtenida">Ubicación GPS obtenida correctamente</string>
+    <string name="gps_permiso_denegado">Permiso de ubicación denegado. Puedes marcar el punto tocando el mapa.</string>
+    <string name="gps_no_disponible">No se pudo obtener señal GPS. Toca directamente en el mapa para fijar tu retiro.</string>
 </resources>

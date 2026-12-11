@@ -9,6 +9,8 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,6 +33,7 @@ import cl.francisco.campofresco.security.SeguridadUtils;
 import cl.francisco.campofresco.security.SessionManager;
 import cl.francisco.campofresco.service.PedidoExecutor;
 import cl.francisco.campofresco.service.PedidoProcesoService;
+import cl.francisco.campofresco.util.UbicacionUtils;
 
 /**
  * Pantalla de confirmación de pedido.
@@ -67,6 +70,19 @@ public class PedidoActivity extends AppCompatActivity {
     private double latitudSeleccionada = LAT_LOCAL_DEFAULT;
     private double longitudSeleccionada = LNG_LOCAL_DEFAULT;
     private String direccionSeleccionada = DIRECCION_LOCAL_DEFAULT;
+
+    private final ActivityResultLauncher<Intent> mapaRetiroLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    double lat = result.getData().getDoubleExtra(MapaRetiroActivity.EXTRA_LATITUD, LAT_LOCAL_DEFAULT);
+                    double lng = result.getData().getDoubleExtra(MapaRetiroActivity.EXTRA_LONGITUD, LNG_LOCAL_DEFAULT);
+                    String dir = result.getData().getStringExtra(MapaRetiroActivity.EXTRA_DIRECCION);
+                    if (UbicacionUtils.esCoordenadaValida(lat, lng)) {
+                        actualizarUbicacionRetiro(lat, lng, dir);
+                        Toast.makeText(this, "Punto de retiro GPS actualizado", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -129,13 +145,13 @@ public class PedidoActivity extends AppCompatActivity {
         rvItems.setAdapter(adapter);
 
         MaterialButton btnAbrirMapa = findViewById(R.id.btnAbrirMapaRetiro);
-        btnAbrirMapa.setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        "Módulo de mapa GPS interactivo se conecta en la siguiente fase",
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+        btnAbrirMapa.setOnClickListener(v -> {
+            Intent intentMapa = new Intent(this, MapaRetiroActivity.class);
+            intentMapa.putExtra(MapaRetiroActivity.EXTRA_LATITUD, latitudSeleccionada);
+            intentMapa.putExtra(MapaRetiroActivity.EXTRA_LONGITUD, longitudSeleccionada);
+            intentMapa.putExtra(MapaRetiroActivity.EXTRA_DIRECCION, direccionSeleccionada);
+            mapaRetiroLauncher.launch(intentMapa);
+        });
 
         btnConfirmar.setOnClickListener(v -> confirmarPedido());
 
@@ -155,12 +171,16 @@ public class PedidoActivity extends AppCompatActivity {
 
     private void actualizarTextoUbicacion() {
         tvDireccionRetiro.setText(direccionSeleccionada);
-        tvCoordenadasRetiro.setText(String.format(
-                Locale.US,
-                "Coordenadas GPS: %.5f, %.5f",
+        double distanciaKm = UbicacionUtils.calcularDistanciaKm(
+                LAT_LOCAL_DEFAULT,
+                LNG_LOCAL_DEFAULT,
                 latitudSeleccionada,
                 longitudSeleccionada
-        ));
+        );
+        tvCoordenadasRetiro.setText(
+                "GPS: " + UbicacionUtils.formatearCoordenadas(latitudSeleccionada, longitudSeleccionada)
+                        + " | " + UbicacionUtils.formatearDistancia(distanciaKm)
+        );
     }
 
     private void refrescarVista() {
