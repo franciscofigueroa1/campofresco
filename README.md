@@ -1,47 +1,45 @@
-# Campo Fresco — Aplicación Móvil Android (Java)
+# Campo Fresco (Android / Java)
 
-Aplicación móvil desarrollada en **Android Studio (Java)** para la verdulería **"Campo Fresco"**, correspondiente al Examen Final de la asignatura **Taller de Nuevas Tecnologías** (Instituto Profesional Virginio Gómez, Semestre 2026-2).
+Aplicación móvil en Java para la verdulería **Campo Fresco**, desarrollada para el Examen Final de **Taller de Nuevas Tecnologías** en el Instituto Profesional Virginio Gómez (Semestre 2026-2).
 
-## Propósito del proyecto
-Mejorar la relación de la verdulería **Campo Fresco** con sus clientes ofreciendo una experiencia móvil clara y directa para:
-1. **Visualizar ofertas y productos agrícolas** con imágenes de alta calidad y precios actualizados.
-2. **Realizar pedidos** directamente desde la aplicación, con seguimiento de estado y respaldo en base de datos local.
-3. **Indicar la ubicación exacta de retiro mediante GPS y mapa interactivo** para coordinar entregas eficientes.
+## Descripción
+La aplicación permite a los clientes de la verdulería Campo Fresco:
+1. Revisar las ofertas del día y el catálogo de productos agrícolas con imágenes y precios.
+2. Armar y confirmar pedidos directamente desde el teléfono con respaldo en base de datos local.
+3. Indicar el punto de retiro del pedido usando GPS y un mapa interactivo.
 
-## Datos académicos
-- **Asignatura:** Taller de Nuevas Tecnologías (`PA26-04724`)
+## Datos de la asignatura
+- **Asignatura:** Taller de Nuevas Tecnologías (PA26-04724)
 - **Docente:** Pablo Calderón Cornejo
-- **Estudiante:** Francisco Figueroa (`francisco.figueroa1@virginiogomez.cl`)
+- **Alumno:** Francisco Figueroa (`francisco.figueroa1@virginiogomez.cl`)
 - **Fecha:** 11/12/2026
 
-## Documentación técnica
+## Documentación
 - [Análisis de Requisitos y Objetivos](docs/ANALISIS_REQUISITOS.md)
 
-## Arquitectura y cobertura de requisitos
-| Área | Tecnología / Implementación planificada |
+## Estructura técnica
+| Módulo | Implementación |
 |---|---|
-| Lenguaje y plataforma | Java 11, Android SDK (`minSdk 26`, `targetSdk 37`), Gradle 9.5 |
-| Activities y navegación | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity` |
-| Interfaz de usuario (UI) | `ConstraintLayout`, `LinearLayout`, `TableLayout`, `ScrollView`, `RecyclerView`, `CardView`, `Spinner`, `TextView`, `EditText`, `Button` y módulos UI reutilizables |
+| Plataforma | Java 11, Android SDK (`minSdk 26`, `targetSdk 37`), Gradle 9.5 |
+| Activities | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity` |
+| Interfaz (UI) | `ConstraintLayout`, `LinearLayout`, `TableLayout`, `ScrollView`, `RecyclerView`, `CardView`, `Spinner`, `TextView`, `EditText`, `Button` y componentes reutilizables |
 | Base de datos | SQLite (`SQLiteOpenHelper`) con tablas `usuarios`, `productos`, `pedidos` y `detalle_pedido` |
-| Seguridad | Hash criptográfico SHA-256 con salt por usuario, consultas parametrizadas anti-SQLi, validación de entradas, sesión controlada y exclusión de credenciales en `.gitignore` |
-| Procesos | Hilos secundarios con `ExecutorService` + `Handler` y `Service` local para confirmación/estado de pedidos |
-| Sensores | `SensorManager` con acelerómetro (detección de agitación para refrescar ofertas + monitor de lectura y respaldo ante ausencia de sensor) |
+| Seguridad | Contraseñas cifradas con PBKDF2-HMAC-SHA256 y salt aleatorio, bloqueo temporal tras intentos fallidos, consultas SQL parametrizadas, validación de formularios y `.gitignore` sin secretos |
+| Procesos | Hilos en segundo plano (`ExecutorService` + `Handler`) y `Service` local para procesar pedidos |
+| Sensores | `SensorManager` con acelerómetro (agitar para refrescar ofertas y lectura en pantalla con control de ausencia de hardware) |
 | GPS y Mapas | `FusedLocationProviderClient` con permisos en tiempo de ejecución y mapa interactivo con marcador del local y punto de retiro |
 
-## Plan de versiones en Git
-El desarrollo se ejecuta de forma incremental y verificable por fases:
-1. **Fase 1 (completada):** Estructura base Android Studio, tema visual Campo Fresco, `.gitignore` de seguridad y análisis de requisitos.
-2. **Fase 2:** Base de datos SQLite y módulo de seguridad (login/registro con SHA-256 + salt).
-3. **Fase 3:** Catálogo visual de productos, ofertas del día, detalles y controles UI completos.
-4. **Fase 4:** Carrito/pedidos, historial, procesos en segundo plano y sensor acelerómetro.
-5. **Fase 5:** Permisos GPS en tiempo de ejecución y mapa interactivo de punto de retiro.
-6. **Fase 6:** Verificación final, pruebas y cierre documental.
+## Cuenta de prueba precargada
+Al iniciar la app por primera vez, SQLite crea una cuenta de demostración con contraseña cifrada:
+- **Correo:** `cliente@campofresco.cl`
+- **Contraseña:** `Campo2026`
+
+También se puede registrar cualquier cuenta nueva desde la pantalla de acceso.
 
 ## Compilación local
-1. Abrir la carpeta raíz del repositorio en **Android Studio**.
-2. Sincronizar Gradle (JDK 11+ / JBR incluido en Android Studio).
-3. Ejecutar desde terminal o IDE:
+1. Abrir la carpeta del proyecto en **Android Studio**.
+2. Sincronizar Gradle (JDK 11 o superior).
+3. Compilar con:
    ```bash
    ./gradlew assembleDebug
    ```

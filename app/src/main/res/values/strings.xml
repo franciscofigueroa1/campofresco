@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Campo Fresco</string>
-    <string name="app_subtitle">Verdulería Agrícola · Ofertas, Pedidos y Retiro GPS</string>
+    <string name="app_subtitle">Verdulería Agrícola: Ofertas, Pedidos y Retiro GPS</string>
     <string name="welcome_title">Verdulería Campo Fresco</string>
     <string name="welcome_desc">Productos agrícolas frescos directo a tu mesa. Explora ofertas diarias, arma tu pedido y marca tu punto de retiro en el mapa.</string>
-    <string name="phase_badge">Arquitectura base lista · Fase 1</string>
+
+    <string name="login_titulo">Ingreso de Clientes</string>
+    <string name="login_subtitulo">Accede a tus ofertas y pedidos en Campo Fresco</string>
+    <string name="registro_titulo">Crear Cuenta</string>
+    <string name="registro_subtitulo">Regístrate para guardar tus pedidos y retiros</string>
+    <string name="hint_nombre">Nombre completo</string>
+    <string name="hint_correo">Correo electrónico</string>
+    <string name="hint_password">Contraseña (mín. 6 caracteres, letras y números)</string>
+    <string name="hint_confirmar_password">Confirmar contraseña</string>
+    <string name="btn_ingresar">Iniciar sesión</string>
+    <string name="btn_registrar">Crear cuenta</string>
+    <string name="btn_cambiar_a_registro">¿No tienes cuenta? Regístrate aquí</string>
+    <string name="btn_cambiar_a_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="btn_cerrar_sesion">Cerrar sesión</string>
+    <string name="demo_credenciales">Cuenta demo: cliente@campofresco.cl / Campo2026</string>
 </resources>

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/cf_background"
-    android:padding="24dp">
+    android:padding="20dp">
 
     <androidx.cardview.widget.CardView
         android:id="@+id/cardHero"
@@ -27,8 +27,8 @@
             android:padding="24dp">
 
             <ImageView
-                android:layout_width="84dp"
-                android:layout_height="84dp"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
                 android:contentDescription="@string/app_name"
                 android:src="@drawable/ic_launcher_foreground" />
 
@@ -36,45 +36,40 @@
                 android:id="@+id/tvWelcomeTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/welcome_title"
                 android:textColor="@color/cf_green_dark"
-                android:textSize="24sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvWelcomeSubtitle"
+                android:id="@+id/tvUsuarioActivo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="@string/app_subtitle"
-                android:textColor="@color/cf_accent_orange"
-                android:textSize="13sp"
+                android:textColor="@color/cf_text_primary"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvWelcomeDesc"
+                android:id="@+id/tvResumenDb"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:text="@string/welcome_desc"
-                android:textColor="@color/cf_text_secondary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvPhaseStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:background="@color/cf_green_light"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:text="@string/phase_badge"
+                android:gravity="center"
+                android:padding="12dp"
                 android:textColor="@color/cf_green_dark"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCerrarSesion"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/btn_cerrar_sesion" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
