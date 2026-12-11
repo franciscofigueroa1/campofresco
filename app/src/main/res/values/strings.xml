@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campo Fresco</string>
+    <string name="app_subtitle">Verdulería Agrícola · Ofertas, Pedidos y Retiro GPS</string>
+    <string name="welcome_title">Verdulería Campo Fresco</string>
+    <string name="welcome_desc">Productos agrícolas frescos directo a tu mesa. Explora ofertas diarias, arma tu pedido y marca tu punto de retiro en el mapa.</string>
+    <string name="phase_badge">Arquitectura base lista · Fase 1</string>
+</resources>

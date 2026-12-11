@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CampoFresco" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/cf_green_primary</item>
+        <item name="colorPrimaryVariant">@color/cf_green_dark</item>
+        <item name="colorOnPrimary">@color/cf_surface</item>
+        <item name="colorSecondary">@color/cf_accent_orange</item>
+        <item name="colorOnSecondary">@color/cf_surface</item>
+        <item name="android:colorBackground">@color/cf_background</item>
+        <item name="android:statusBarColor">@color/cf_green_dark</item>
+    </style>
+</resources>
