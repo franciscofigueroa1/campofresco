@@ -63,7 +63,7 @@ public class UsuarioDao {
 
         String salt = SeguridadUtils.generarSalt();
         String hash = SeguridadUtils.hashPassword(password, salt);
-        String fecha = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
+        String fecha = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
 
         ContentValues cv = new ContentValues();
         cv.put("nombre", nombreLimpio);

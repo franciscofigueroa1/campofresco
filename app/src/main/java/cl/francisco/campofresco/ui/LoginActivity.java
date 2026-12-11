@@ -61,6 +61,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_login);
+        UiInsetsHelper.aplicarInsets(findViewById(android.R.id.content));
 
         tvTituloLogin = findViewById(R.id.tvTituloLogin);
         tvSubtituloLogin = findViewById(R.id.tvSubtituloLogin);
@@ -121,37 +122,42 @@ public class LoginActivity extends AppCompatActivity {
         String correo = obtenerTexto(etCorreo);
         String password = obtenerTexto(etPassword);
 
-        if (modoRegistro) {
-            String nombre = obtenerTexto(etNombre);
-            String confirmar = obtenerTexto(etConfirmarPassword);
-            if (!password.equals(confirmar)) {
-                mostrarError("Las contraseñas no coinciden.");
-                return;
-            }
-            UsuarioDao.ResultadoAuth res = usuarioDao.registrar(nombre, correo, password);
-            if (!res.ok) {
-                mostrarError(res.mensajeError);
-                return;
-            }
-            sessionManager.iniciarSesion(res.usuario);
-            Toast.makeText(this, "Cuenta creada correctamente", Toast.LENGTH_SHORT).show();
-            abrirPantallaPrincipal(res.usuario);
-        } else {
-            UsuarioDao.ResultadoAuth res = usuarioDao.autenticar(correo, password);
-            if (!res.ok) {
-                int intentos = sessionManager.registrarIntentoFallido();
-                long bloqueo = sessionManager.segundosBloqueoRestantes();
-                if (bloqueo > 0) {
-                    mostrarError("Acceso bloqueado por " + bloqueo + " segundos tras múltiples fallos.");
-                } else {
-                    int restantes = SessionManager.MAX_INTENTOS_FALLIDOS - intentos;
-                    mostrarError(res.mensajeError + " (Intentos restantes: " + restantes + ")");
+        btnAccionAuth.setEnabled(false);
+        try {
+            if (modoRegistro) {
+                String nombre = obtenerTexto(etNombre);
+                String confirmar = obtenerTexto(etConfirmarPassword);
+                if (!password.equals(confirmar)) {
+                    mostrarError("Las contraseñas no coinciden.");
+                    return;
                 }
-                return;
+                UsuarioDao.ResultadoAuth res = usuarioDao.registrar(nombre, correo, password);
+                if (!res.ok) {
+                    mostrarError(res.mensajeError);
+                    return;
+                }
+                sessionManager.iniciarSesion(res.usuario);
+                Toast.makeText(this, "Cuenta creada correctamente", Toast.LENGTH_SHORT).show();
+                abrirPantallaPrincipal(res.usuario);
+            } else {
+                UsuarioDao.ResultadoAuth res = usuarioDao.autenticar(correo, password);
+                if (!res.ok) {
+                    int intentos = sessionManager.registrarIntentoFallido();
+                    long bloqueo = sessionManager.segundosBloqueoRestantes();
+                    if (bloqueo > 0) {
+                        mostrarError("Acceso bloqueado por " + bloqueo + " segundos tras múltiples fallos.");
+                    } else {
+                        int restantes = SessionManager.MAX_INTENTOS_FALLIDOS - intentos;
+                        mostrarError(res.mensajeError + " (Intentos restantes: " + restantes + ")");
+                    }
+                    return;
+                }
+                sessionManager.reiniciarIntentosFallidos();
+                sessionManager.iniciarSesion(res.usuario);
+                abrirPantallaPrincipal(res.usuario);
             }
-            sessionManager.reiniciarIntentosFallidos();
-            sessionManager.iniciarSesion(res.usuario);
-            abrirPantallaPrincipal(res.usuario);
+        } finally {
+            btnAccionAuth.setEnabled(true);
         }
     }
 

@@ -115,7 +115,7 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
     }
 
     private void poblarDatosIniciales(SQLiteDatabase db) {
-        String fechaActual = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
+        String fechaActual = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
 
         // Cuenta demo precargada con salt aleatorio y hash PBKDF2
         String saltDemo = SeguridadUtils.generarSalt();

@@ -49,6 +49,11 @@ public class PedidoDao {
             }
 
             for (ItemPedido item : items) {
+                int stockActual = obtenerStockEnTransaccion(db, item.getProductoId());
+                if (stockActual < item.getCantidad()) {
+                    return -2L;
+                }
+
                 ContentValues cvDet = new ContentValues();
                 cvDet.put("pedido_id", pedidoId);
                 cvDet.put("producto_id", item.getProductoId());
@@ -63,8 +68,8 @@ public class PedidoDao {
 
                 db.execSQL(
                         "UPDATE " + CampoFrescoDbHelper.TABLA_PRODUCTOS
-                                + " SET stock = MAX(0, stock - ?) WHERE id = ?",
-                        new Object[]{item.getCantidad(), item.getProductoId()}
+                                + " SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                        new Object[]{item.getCantidad(), item.getProductoId(), item.getCantidad()}
                 );
             }
 
@@ -146,5 +151,19 @@ public class PedidoDao {
                 new String[]{String.valueOf(pedidoId)}
         );
         return filas > 0;
+    }
+
+    private int obtenerStockEnTransaccion(SQLiteDatabase db, long productoId) {
+        try (Cursor c = db.query(
+                CampoFrescoDbHelper.TABLA_PRODUCTOS,
+                new String[]{"stock"},
+                "id = ?",
+                new String[]{String.valueOf(productoId)},
+                null,
+                null,
+                null
+        )) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
     }
 }

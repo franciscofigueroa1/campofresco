@@ -18,5 +18,19 @@
     <string name="btn_cambiar_a_registro">¿No tienes cuenta? Regístrate aquí</string>
     <string name="btn_cambiar_a_login">¿Ya tienes cuenta? Inicia sesión</string>
     <string name="btn_cerrar_sesion">Cerrar sesión</string>
+    <string name="btn_salir">Salir</string>
+    <string name="btn_volver">Volver</string>
     <string name="demo_credenciales">Cuenta demo: cliente@campofresco.cl / Campo2026</string>
+    <string name="btn_rellenar">Rellenar</string>
+
+    <string name="hint_buscar_producto">Buscar fruta o verdura...</string>
+    <string name="btn_ver_ofertas">Ver ofertas</string>
+    <string name="btn_mis_pedidos">Mis pedidos</string>
+    <string name="titulo_tabla_ofertas">Ofertas destacadas de hoy</string>
+    <string name="titulo_catalogo">Catálogo de productos</string>
+    <string name="sin_productos_filtro">No hay productos que coincidan con tu búsqueda.</string>
+    <string name="btn_agregar">+ Agregar</string>
+    <string name="sin_stock">Agotado</string>
+    <string name="btn_ir_al_pedido">Ir al pedido</string>
+    <string name="btn_agregar_al_pedido">Agregar al pedido</string>
 </resources>
