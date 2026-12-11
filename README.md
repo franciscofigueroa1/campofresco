@@ -1,37 +1,36 @@
 # Campo Fresco
 
-Aplicación móvil Android nativa en **Java** para la verdulería **Campo Fresco**: catálogo agrícola con fotografía, ofertas del día, gestión de pedidos en SQLite local y selección de punto de retiro mediante GPS y OpenStreetMap.
+Aplicación móvil Android nativa en **Java 11** para la verdulería **Campo Fresco**: catálogo agrícola con fotografía y origen, favoritos en SQLite v2, cupones de descuento con boleta desglosada, sensor acelerómetro, procesos en segundo plano y retiro con GPS sobre OpenStreetMap.
 
-**Sitio del proyecto:** https://franciscofigueroa1.github.io/campofresco/
+**Demo web y documentación interactiva:** https://franciscofigueroa1.github.io/campofresco/
 
-## Qué incluye la aplicación
-- **Catálogo y ofertas diarias:** 10 productos agrícolas con fotografías integradas, búsqueda en tiempo real, filtro por categoría (`Spinner`) y tabla comparativa de descuentos (`TableLayout`).
-- **Pedidos e historial persistente:** carrito compartido con control real de stock, guardado transaccional en SQLite (`usuarios`, `productos`, `pedidos`, `detalle_pedido`) y seguimiento automático de estado (`Recibido`, `En preparación`, `Listo para retiro`).
-- **GPS y mapa interactivo:** permisos de ubicación en tiempo de ejecución, lectura con `FusedLocationProviderClient` y respaldo nativo `LocationManager`, mapa OpenStreetMap (`osmdroid`) sin llaves privadas expuestas y cálculo de distancia Haversine.
-- **Seguridad local:** contraseñas cifradas con `PBKDF2WithHmacSHA256` y salt aleatorio de 16 bytes, comparación en tiempo constante, bloqueo temporal tras 5 intentos fallidos, consultas SQL parametrizadas, actividades internas no exportadas y reglas `data_extraction_rules.xml`.
-- **Procesos y sensores:** hilos en segundo plano con `ExecutorService`, servicio programado `PedidoProcesoService` (`ScheduledExecutorService`) y controlador de acelerómetro (`AcelerometroHelper`) para refrescar ofertas al agitar el equipo.
-- **Identidad visual propia:** tipografías offline embebidas en `res/font` (`Fraunces`, `DM Sans`, `IBM Plex Mono`), paleta de papel lino/kraft y verde bosque e iconos vectoriales nativos.
+## Características principales
+- **Catálogo editorial y ofertas diarias:** 10 productos agrícolas con fotografías integradas en `drawable-nodpi` (resueltas en tiempo de compilación), banner rotativo "Cosecha Destacada de Hoy", chips por categoría y favoritos, `Spinner` de ordenamiento, buscador en vivo, tabla comparativa de descuentos (`TableLayout`) y control inline `- / cant / +` por tarjeta.
+- **Pedidos, cupones y boleta:** validación real de stock dentro de transacciones SQLite, cupones promocionales (`CAMPO10`, `FRESCO15`, `COSECHA500`), resumen estilo comprobante y botón **Repetir pedido** en el historial.
+- **GPS y mapa interactivo:** solicitud de permisos en tiempo de ejecución, lectura con `FusedLocationProviderClient` y respaldo nativo `LocationManager`, OpenStreetMap (`osmdroid`) sin API Key privada, marcadores vectoriales diferenciados, distancia Haversine y estimación de traslado a pie/auto.
+- **Seguridad y perfil de cliente:** contraseñas cifradas con `PBKDF2WithHmacSHA256` y salt aleatorio de 16 bytes, comparación en tiempo constante, indicador de fortaleza al registrarse, bloqueo temporal tras 5 intentos fallidos, cambio seguro de clave en `PerfilActivity`, consultas SQL parametrizadas, actividades internas no exportadas y `data_extraction_rules.xml`.
+- **Procesos y sensores:** hilos en segundo plano con `PedidoExecutor`, servicio programado `PedidoProcesoService` (`ScheduledExecutorService` con broadcast `RECEIVER_NOT_EXPORTED` y progreso visual de 3 etapas en el historial) y `AcelerometroHelper` para rotar la oferta destacada al agitar el equipo.
+- **Identidad visual propia:** tipografías offline embebidas en `res/font` (`Fraunces`, `DM Sans`, `IBM Plex Mono`), paleta de papel lino, kraft, tinta verde bosque y terracota e iconografía vectorial nativa.
 
-## Documentación técnica
+## Documentación
 - [Análisis de Requisitos y Arquitectura](docs/ANALISIS_REQUISITOS.md)
+- [Sitio interactivo del proyecto (GitHub Pages)](https://franciscofigueroa1.github.io/campofresco/)
 
 ## Arquitectura de módulos
 
-| Módulo | Clases principales |
+| Paquete | Clases principales |
 |---|---|
-| Pantallas (`ui`) | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity` |
-| Datos (`data`) | `CampoFrescoDbHelper`, `UsuarioDao`, `ProductoDao`, `PedidoDao`, `CarritoManager` |
-| Seguridad (`security`) | `SeguridadUtils`, `SessionManager` |
-| Procesos (`service`) | `PedidoExecutor`, `PedidoProcesoService` |
-| Sensores (`sensor`) | `AcelerometroHelper` |
-| Ubicación (`util`) | `UbicacionUtils` |
+| `ui` | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity`, `PerfilActivity`, adaptadores y utilidades visuales |
+| `data` | `CampoFrescoDbHelper` (SQLite v2, 5 tablas), `UsuarioDao`, `ProductoDao`, `FavoritoDao`, `PedidoDao`, `CarritoManager` |
+| `security` | `SeguridadUtils`, `SessionManager` |
+| `service` | `PedidoExecutor`, `PedidoProcesoService` |
+| `sensor` | `AcelerometroHelper` |
+| `util` | `UbicacionUtils`, `CuponUtils` |
 
 ## Cuenta de prueba precargada
-En el primer arranque la base de datos SQLite crea automáticamente una cuenta de demostración con clave cifrada:
+En la primera ejecución, SQLite crea automáticamente una cuenta de demostración con contraseña cifrada:
 - **Correo:** `cliente@campofresco.cl`
 - **Contraseña:** `Campo2026`
-
-También es posible crear cuentas nuevas desde la pantalla inicial.
 
 ## Compilación y pruebas
 No requiere claves privadas ni servicios externos para compilar y ejecutarse.

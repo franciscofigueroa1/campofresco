@@ -41,22 +41,23 @@ Diseñar y construir una aplicación móvil nativa en Android (Java) para la ver
 | RNF-04 | Usabilidad | Interfaz con identidad visual coherente, buen contraste, manejo edge-to-edge y mensajes claros ante permisos denegados o falta de stock. |
 | RNF-05 | Mantenibilidad | Separación limpia por paquetes (`model`, `security`, `data`, `service`, `sensor`, `ui`, `util`) y pruebas unitarias automatizadas. |
 
-## 5. Modelo de datos (SQLite)
+## 5. Modelo de datos (SQLite v2)
 
 1. `usuarios`: `id`, `nombre`, `correo` (UNIQUE), `password_hash`, `password_salt`, `creado_en`.
-2. `productos`: `id`, `nombre`, `categoria`, `descripcion`, `precio_normal`, `precio_oferta`, `en_oferta`, `unidad`, `imagen_res`, `stock`.
-3. `pedidos`: `id`, `usuario_id`, `fecha`, `horario_retiro`, `total`, `estado`, `latitud`, `longitud`, `direccion_retiro`, `notas`.
-4. `detalle_pedido`: `id`, `pedido_id`, `producto_id`, `nombre_producto`, `cantidad`, `precio_unitario`, `subtotal`.
+2. `productos`: `id`, `nombre`, `categoria`, `descripcion`, `precio_normal`, `precio_oferta`, `en_oferta`, `unidad`, `imagen_res`, `stock`, `origen`.
+3. `favoritos`: `usuario_id`, `producto_id` (llave primaria compuesta con cascada).
+4. `pedidos`: `id`, `usuario_id`, `fecha`, `horario_retiro`, `total`, `estado`, `latitud`, `longitud`, `direccion_retiro`, `notas`.
+5. `detalle_pedido`: `id`, `pedido_id`, `producto_id`, `nombre_producto`, `cantidad`, `precio_unitario`, `subtotal`.
 
 ## 6. Matriz de arquitectura técnica
 
 | Área técnica | Implementación en el proyecto |
 |---|---|
-| Navegación y Activities | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity` |
+| Navegación y Activities | `LoginActivity`, `MainActivity`, `DetalleProductoActivity`, `PedidoActivity`, `MapaRetiroActivity`, `HistorialPedidosActivity`, `PerfilActivity` |
 | Procesamiento asíncrono | `PedidoExecutor` (`ExecutorService` + `Handler`) y `PedidoProcesoService` (`ScheduledExecutorService`) |
 | Sensores | `AcelerometroHelper` (`SensorManager`, acelerómetro y detección de fuerza G) |
-| GPS y Mapas | `MapaRetiroActivity` (`FusedLocationProviderClient`, respaldo `LocationManager`, `osmdroid` y `UbicacionUtils`) |
-| Seguridad | `SeguridadUtils`, `SessionManager`, bloqueo de fuerza bruta, SQL parametrizado, `data_extraction_rules.xml` y actividades no exportadas |
-| Componentes de interfaz | `ConstraintLayout`, `LinearLayout`, `TableLayout`, `ScrollView`, `RecyclerView`, `CardView`, `Spinner`, `TextView`, `EditText`, `Button`, tipografías embebidas y módulos reutilizables |
-| Persistencia SQLite | `CampoFrescoDbHelper`, `UsuarioDao`, `ProductoDao`, `PedidoDao` |
-| Pruebas y calidad | `SeguridadUtilsTest`, `CarritoProductoTest`, `SensorProcesoTest`, `UbicacionUtilsTest` y análisis estático con Android Lint |
+| GPS y Mapas | `MapaRetiroActivity` (`FusedLocationProviderClient`, respaldo `LocationManager`, `osmdroid` con marcadores propios y `UbicacionUtils`) |
+| Seguridad | `SeguridadUtils`, `SessionManager`, fortaleza de clave, cambio seguro de contraseña, bloqueo de fuerza bruta, SQL parametrizado, `data_extraction_rules.xml` y actividades no exportadas |
+| Componentes de interfaz | `ConstraintLayout`, `LinearLayout`, `TableLayout`, `ScrollView`, `RecyclerView`, `CardView`, `Spinner`, `TextView`, `EditText`, `Button`, chips, tipografías embebidas (`Fraunces`, `DM Sans`, `IBM Plex Mono`) y módulos reutilizables |
+| Persistencia SQLite | `CampoFrescoDbHelper` (v2), `UsuarioDao`, `ProductoDao`, `FavoritoDao`, `PedidoDao` |
+| Cupones y pruebas | `CuponUtils` y 6 suites JUnit (`SeguridadUtilsTest`, `CarritoProductoTest`, `SensorProcesoTest`, `UbicacionUtilsTest`, `ProductoOrdenTest`, `CuponUtilsTest`) + Android Lint |

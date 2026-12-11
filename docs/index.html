@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campo Fresco | Verdulería Android</title>
+    <title>Campo Fresco | Verdulería Android en Java</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <style>
         :root {
             --linen: #F7F3E9;
@@ -15,59 +16,1068 @@
             --forest: #142F1F;
             --pine: #1F5135;
             --terracotta: #C4451D;
+            --ochre: #A86F10;
             --ink: #1B241D;
             --muted: #59645A;
-            --line: #DDD2BE;
+            --line: #D8CEBC;
+            --line-strong: #BFB29A;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'DM Sans', system-ui, sans-serif;
             background: var(--linen);
             color: var(--ink);
-            line-height: 1.6;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
         }
-        h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; color: var(--forest); font-weight: 700; }
-        code, .mono { font-family: 'IBM Plex Mono', monospace; }
-        header {
-            border-bottom: 1px solid var(--line);
+        h1, h2, h3, .serif {
+            font-family: 'Fraunces', Georgia, serif;
+            color: var(--forest);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        code, .mono {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        }
+
+        /* Editorial masthead */
+        .masthead {
+            border-bottom: 1px solid var(--line-strong);
             background: var(--cream);
-            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .masthead-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 14px 24px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .brand-name {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--forest);
+            letter-spacing: -0.03em;
+        }
+        .brand-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        nav a {
+            color: var(--ink);
+            text-decoration: none;
+        }
+        nav a:hover { color: var(--terracotta); }
+        nav a.cta-code {
+            background: var(--forest);
+            color: var(--cream);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        nav a.cta-code:hover { background: var(--pine); color: var(--cream); }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Asymmetric editorial hero */
+        .hero {
+            padding: 44px 0 40px;
+            border-bottom: 1px solid var(--line-strong);
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 36px;
             align-items: center;
         }
-        .brand { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--forest); text-decoration: none; }
-        .repo-link { background: var(--forest); color: var(--cream); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; }
-        main { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
-        h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin-bottom: 14px; }
-        .lead { color: var(--muted); font-size: 17px; max-width: 60ch; margin-bottom: 28px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 28px; }
-        .item { background: var(--cream); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-        .item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
-        .item div { padding: 10px 12px; }
-        .item strong { display: block; font-family: 'Fraunces', Georgia, serif; font-size: 15px; color: var(--forest); }
-        .item span { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--terracotta); font-weight: 600; }
-        footer { border-top: 1px solid var(--line); padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+        .hero-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--terracotta);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 56px);
+            line-height: 1.03;
+            margin-bottom: 18px;
+        }
+        .hero h1 em {
+            font-style: italic;
+            color: var(--terracotta);
+            font-weight: 600;
+        }
+        .hero-lead {
+            font-size: 16px;
+            color: var(--muted);
+            max-width: 52ch;
+            margin-bottom: 24px;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: inherit;
+        }
+        .btn-dark { background: var(--forest); color: var(--cream); }
+        .btn-dark:hover { background: var(--pine); }
+        .btn-paper { background: var(--cream); color: var(--forest); border-color: var(--line-strong); }
+        .btn-paper:hover { border-color: var(--forest); }
+
+        .specs-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--line);
+            padding-top: 16px;
+            gap: 14px;
+        }
+        .spec-cell strong {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 15px;
+            color: var(--forest);
+        }
+        .spec-cell span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Photo mosaic right */
+        .mosaic {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 12px;
+        }
+        .mosaic-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .photo-frame {
+            position: relative;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--cream);
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-frame.tall { height: 248px; }
+        .photo-frame.short { height: 154px; }
+        .stamp {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            background: rgba(255, 253, 248, 0.94);
+            border: 1px solid var(--line-strong);
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .stamp strong {
+            font-family: 'Fraunces', Georgia, serif;
+            color: var(--forest);
+            display: block;
+            line-height: 1.2;
+        }
+        .stamp span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--terracotta);
+            font-weight: 600;
+        }
+
+        /* Sections */
+        section.block {
+            padding: 48px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .sec-head h2 { font-size: clamp(24px, 3.2vw, 32px); }
+        .sec-head p { color: var(--muted); font-size: 14px; max-width: 52ch; }
+
+        /* Interactive market catalog + live boleta */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .search-input, .sort-select {
+            background: var(--cream);
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--ink);
+        }
+        .search-input { flex: 1; min-width: 200px; }
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .chip {
+            background: var(--cream);
+            border: 1px solid var(--line-strong);
+            color: var(--forest);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .chip.active {
+            background: var(--forest);
+            color: var(--cream);
+            border-color: var(--forest);
+        }
+
+        .catalog-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 14px;
+        }
+        .prod-card {
+            background: var(--cream);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .prod-img-wrap {
+            position: relative;
+            height: 150px;
+            overflow: hidden;
+            border-bottom: 1px solid var(--line);
+        }
+        .prod-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .badge-off {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--terracotta);
+            color: var(--cream);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .fav-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--line-strong);
+            background: rgba(255, 253, 248, 0.92);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .fav-btn.is-fav { color: var(--terracotta); border-color: var(--terracotta); }
+        .prod-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 4px;
+        }
+        .prod-origin {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .prod-body h3 { font-size: 16px; }
+        .prod-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .price-box .old {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+        .price-box .now {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest);
+        }
+        .add-btn {
+            background: var(--forest);
+            color: var(--cream);
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .add-btn:hover { background: var(--pine); }
+        .stepper {
+            display: inline-flex;
+            align-items: center;
+            background: var(--kraft);
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+        }
+        .stepper button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .stepper span {
+            min-width: 22px;
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Live Boleta Ticket */
+        .boleta {
+            background: var(--cream);
+            border: 1.5px dashed var(--line-strong);
+            border-radius: 8px;
+            padding: 18px;
+            position: sticky;
+            top: 82px;
+        }
+        .boleta-header {
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .boleta-header h3 { font-size: 18px; }
+        .boleta-lines {
+            min-height: 84px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        .boleta-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dotted var(--line);
+            gap: 8px;
+        }
+        .coupon-row {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0 6px;
+        }
+        .coupon-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            background: var(--linen);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .coupon-row button {
+            background: var(--terracotta);
+            color: var(--cream);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .coupon-msg {
+            font-size: 12px;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+        .boleta-totals {
+            border-top: 1px solid var(--line-strong);
+            padding-top: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+        }
+        .boleta-totals .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .boleta-totals .total-final {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--forest);
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--line);
+        }
+
+        /* Real Leaflet Map Section */
+        .map-layout {
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+        #leafletMap {
+            height: 360px;
+            border-radius: 8px;
+            border: 1px solid var(--line-strong);
+            z-index: 1;
+        }
+        .map-readout {
+            background: var(--kraft);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .readout-item {
+            border-bottom: 1px solid var(--line-strong);
+            padding-bottom: 10px;
+        }
+        .readout-item label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 3px;
+        }
+        .readout-item strong {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            color: var(--forest);
+        }
+
+        /* Technical ledger */
+        .ledger {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--cream);
+            border: 1px solid var(--line-strong);
+            font-size: 14px;
+        }
+        .ledger th, .ledger td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+        .ledger th {
+            background: var(--kraft);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--forest);
+            letter-spacing: 0.04em;
+        }
+        .ledger tr:last-child td { border-bottom: none; }
+        .ledger code {
+            background: var(--linen);
+            border: 1px solid var(--line);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--forest);
+        }
+
+        .terminal-box {
+            margin-top: 20px;
+            background: var(--forest);
+            color: #E7F0E9;
+            padding: 16px 18px;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        footer {
+            padding: 28px 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .hero, .shop-grid, .map-layout { grid-template-columns: 1fr; }
+            .boleta { position: static; }
+        }
+        @media (max-width: 540px) {
+            .mosaic, .specs-strip { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-<header>
-    <a class="brand" href="./">Campo Fresco</a>
-    <a class="repo-link" href="https://github.com/franciscofigueroa1/campofresco" target="_blank" rel="noopener">Código en GitHub</a>
-</header>
-<main>
-    <h1>Verdulería Campo Fresco</h1>
-    <p class="lead">
-        Aplicación móvil Android nativa en Java para consultar ofertas de temporada, revisar productos agrícolas
-        con fotografía, registrar pedidos en SQLite y marcar el punto de retiro en OpenStreetMap mediante GPS.
-    </p>
-    <div class="grid">
-        <div class="item"><img src="assets/img_palta.jpg" alt="Palta Hass Primera"><div><strong>Palta Hass Primera</strong><span>$3.890 / kg</span></div></div>
-        <div class="item"><img src="assets/img_tomate.jpg" alt="Tomate Limachino"><div><strong>Tomate Limachino</strong><span>$1.590 / kg</span></div></div>
-        <div class="item"><img src="assets/img_lechuga.jpg" alt="Lechuga Costina"><div><strong>Lechuga Costina</strong><span>$890 / unid</span></div></div>
-        <div class="item"><img src="assets/img_frutilla.jpg" alt="Frutillas del Sur"><div><strong>Frutillas del Sur</strong><span>$2.790 / 500g</span></div></div>
+
+<header class="masthead">
+    <div class="masthead-inner">
+        <a class="brand" href="#inicio">
+            <span class="brand-name">Campo Fresco</span>
+            <span class="brand-tag">Android Java / SQLite / GPS</span>
+        </a>
+        <nav>
+            <a href="#catalogo-demo">Catálogo y Boleta</a>
+            <a href="#mapa-gps">Mapa GPS</a>
+            <a href="#arquitectura">Arquitectura</a>
+            <a class="cta-code" href="https://github.com/franciscofigueroa1/campofresco" target="_blank" rel="noopener">Repositorio GitHub</a>
+        </nav>
     </div>
-</main>
-<footer>Campo Fresco | Aplicación Android en Java</footer>
+</header>
+
+<div class="wrap" id="inicio">
+    <section class="hero">
+        <div>
+            <span class="hero-meta">Verdulería Local / Aplicación Móvil Nativa</span>
+            <h1>Fruta y verdura de <em>temporada</em>, directo del pedido al retiro.</h1>
+            <p class="hero-lead">
+                Campo Fresco es una aplicación Android escrita en Java 11 con catálogo fotográfico, favoritos y
+                boletas en SQLite, cupones de descuento, sensor acelerómetro, procesos en segundo plano y
+                selección de punto de retiro sobre OpenStreetMap.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-dark" href="#catalogo-demo">Probar catálogo y boleta</a>
+                <a class="btn btn-paper" href="https://github.com/franciscofigueroa1/campofresco" target="_blank" rel="noopener">Explorar código fuente</a>
+            </div>
+            <div class="specs-strip">
+                <div class="spec-cell">
+                    <strong>7 Activities</strong>
+                    <span>Flujo completo con Intent</span>
+                </div>
+                <div class="spec-cell">
+                    <strong>SQLite v2</strong>
+                    <span>5 tablas + transacciones</span>
+                </div>
+                <div class="spec-cell">
+                    <strong>PBKDF2 + GPS</strong>
+                    <span>Cero claves expuestas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mosaic">
+            <div class="mosaic-col">
+                <div class="photo-frame tall">
+                    <img src="assets/img_palta.jpg" alt="Palta Hass Primera">
+                    <div class="stamp"><strong>Palta Hass Primera</strong><span>$3.890 / kg (-19%)</span></div>
+                </div>
+                <div class="photo-frame short">
+                    <img src="assets/img_frutilla.jpg" alt="Frutillas del Sur">
+                    <div class="stamp"><strong>Frutillas del Sur</strong><span>$2.790 / 500g</span></div>
+                </div>
+            </div>
+            <div class="mosaic-col">
+                <div class="photo-frame short">
+                    <img src="assets/img_tomate.jpg" alt="Tomate Limachino">
+                    <div class="stamp"><strong>Tomate Limachino</strong><span>$1.590 / kg (-28%)</span></div>
+                </div>
+                <div class="photo-frame tall">
+                    <img src="assets/img_lechuga.jpg" alt="Lechuga Costina">
+                    <div class="stamp"><strong>Lechuga Costina</strong><span>$890 / unid (-26%)</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="catalogo-demo">
+        <div class="sec-head">
+            <div>
+                <h2>Catálogo y boleta interactiva</h2>
+                <p>Replica exacta de los 10 productos precargados en SQLite, filtros, favoritos, ordenamiento y cupones (<code>CAMPO10</code>, <code>FRESCO15</code>, <code>COSECHA500</code>).</p>
+            </div>
+        </div>
+
+        <div class="shop-grid">
+            <div>
+                <div class="controls-bar">
+                    <input id="searchBox" class="search-input" type="search" placeholder="Buscar por producto, origen o categoría...">
+                    <select id="sortSelect" class="sort-select" aria-label="Ordenar catálogo">
+                        <option value="ofertas">Ofertas primero</option>
+                        <option value="precio">Menor precio</option>
+                        <option value="descuento">Mayor descuento</option>
+                        <option value="az">Nombre A-Z</option>
+                    </select>
+                </div>
+                <div class="chip-row" id="chipRow"></div>
+                <div class="catalog-list" id="catalogList"></div>
+            </div>
+
+            <aside class="boleta" aria-label="Boleta en vivo">
+                <div class="boleta-header">
+                    <h3>Boleta en vivo</h3>
+                    <span class="mono" style="font-size:11px; color:var(--muted);" id="boletaCount">0 ítems</span>
+                </div>
+                <div class="boleta-lines" id="boletaLines">
+                    <span style="color:var(--muted);">Agrega productos del catálogo para calcular tu pedido.</span>
+                </div>
+                <div class="coupon-row">
+                    <input id="couponInput" type="text" placeholder="Ej. CAMPO10" maxlength="20">
+                    <button type="button" id="applyCouponBtn">Aplicar</button>
+                </div>
+                <div class="coupon-msg" id="couponMsg"></div>
+                <div class="boleta-totals">
+                    <div class="row"><span>Subtotal</span><span id="totSubtotal">$0</span></div>
+                    <div class="row" id="rowDescuento" style="display:none; color:var(--terracotta);">
+                        <span id="lblDescuento">Cupón</span><span id="totDescuento">-$0</span>
+                    </div>
+                    <div class="row total-final"><span>Total CLP</span><span id="totFinal">$0</span></div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="block" id="mapa-gps">
+        <div class="sec-head">
+            <div>
+                <h2>Retiro con GPS y OpenStreetMap</h2>
+                <p>Toca cualquier punto del mapa real para simular la selección de retiro de <code>MapaRetiroActivity</code> y recalcular la distancia Haversine y tiempos estimados.</p>
+            </div>
+        </div>
+
+        <div class="map-layout">
+            <div id="leafletMap"></div>
+            <div class="map-readout">
+                <div>
+                    <div class="readout-item">
+                        <label>Local central</label>
+                        <strong>-36.82700, -73.05030</strong>
+                    </div>
+                    <div class="readout-item" style="margin-top:10px;">
+                        <label>Punto de retiro seleccionado</label>
+                        <strong id="gpsCoords">-36.82050, -73.04450</strong>
+                    </div>
+                    <div class="readout-item" style="margin-top:10px;">
+                        <label>Distancia Haversine</label>
+                        <strong id="gpsDist">890 m del local</strong>
+                    </div>
+                    <div class="readout-item" style="margin-top:10px; border-bottom:none;">
+                        <label>Tiempo estimado</label>
+                        <strong id="gpsEta" style="color:var(--terracotta);">~11 min a pie | ~2 min en auto</strong>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-dark" id="resetStoreBtn" style="justify-content:center;">Fijar retiro en tienda</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="block" id="arquitectura" style="border-bottom:none;">
+        <div class="sec-head">
+            <div>
+                <h2>Arquitectura técnica del proyecto Android</h2>
+                <p>Construido con Java 11, Android SDK 37, Gradle 9.5, tipografías offline (<code>Fraunces</code>, <code>DM Sans</code>, <code>IBM Plex Mono</code>) y 6 suites de pruebas unitarias.</p>
+            </div>
+        </div>
+
+        <table class="ledger">
+            <thead>
+                <tr>
+                    <th>Capa</th>
+                    <th>Implementación en el código fuente</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Pantallas (7 Activities)</strong></td>
+                    <td><code>LoginActivity</code>, <code>MainActivity</code>, <code>DetalleProductoActivity</code>, <code>PedidoActivity</code>, <code>MapaRetiroActivity</code>, <code>HistorialPedidosActivity</code> y <code>PerfilActivity</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Persistencia (SQLite v2)</strong></td>
+                    <td><code>CampoFrescoDbHelper</code> con migración no destructiva, 5 tablas con llaves foráneas (<code>usuarios</code>, <code>productos</code> con origen agrícola, <code>favoritos</code>, <code>pedidos</code>, <code>detalle_pedido</code>) y transacciones atómicas en <code>PedidoDao</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Seguridad</strong></td>
+                    <td><code>SeguridadUtils</code> (<code>PBKDF2WithHmacSHA256</code> + salt de 16 bytes, comparación en tiempo constante, medidor de fortaleza), <code>SessionManager</code> (bloqueo tras 5 intentos fallidos), SQL parametrizado, actividades internas privadas y <code>data_extraction_rules.xml</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Procesos y Sensores</strong></td>
+                    <td><code>PedidoExecutor</code> (<code>ExecutorService</code> + <code>Handler</code>), <code>PedidoProcesoService</code> (<code>ScheduledExecutorService</code> con broadcast <code>RECEIVER_NOT_EXPORTED</code>) y <code>AcelerometroHelper</code> (fuerza G + agitación para rotar cosecha destacada).</td>
+                </tr>
+                <tr>
+                    <td><strong>GPS y Mapas</strong></td>
+                    <td>Permisos en tiempo de ejecución, <code>FusedLocationProviderClient</code> con respaldo nativo <code>LocationManager</code>, <code>osmdroid</code> sin API Key expuesta, marcadores vectoriales propios y <code>UbicacionUtils</code> (Haversine + tiempos).</td>
+                </tr>
+                <tr>
+                    <td><strong>Pruebas automatizadas</strong></td>
+                    <td><code>SeguridadUtilsTest</code>, <code>CarritoProductoTest</code>, <code>SensorProcesoTest</code>, <code>UbicacionUtilsTest</code>, <code>ProductoOrdenTest</code> y <code>CuponUtilsTest</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="terminal-box">git clone https://github.com/franciscofigueroa1/campofresco.git
+cd campofresco
+./gradlew testDebugUnitTest assembleDebug lintDebug</div>
+    </section>
+</div>
+
+<footer>
+    Campo Fresco | Aplicación Android nativa en Java | Cuenta demo precargada: <code class="mono">cliente@campofresco.cl</code> / <code class="mono">Campo2026</code>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const PRODUCTOS = [
+    { id: 1, nombre: "Palta Hass Primera", categoria: "Frutas", origen: "Valle de Quillota", normal: 4800, oferta: 3890, enOferta: true, unidad: "kg", img: "assets/img_palta.jpg", stock: 35 },
+    { id: 2, nombre: "Tomate Limachino", categoria: "Verduras", origen: "Limache, Valparaíso", normal: 2200, oferta: 1590, enOferta: true, unidad: "kg", img: "assets/img_tomate.jpg", stock: 50 },
+    { id: 3, nombre: "Lechuga Costina", categoria: "Verduras", origen: "Valle del Maule", normal: 1200, oferta: 890, enOferta: true, unidad: "unid", img: "assets/img_lechuga.jpg", stock: 40 },
+    { id: 4, nombre: "Frutillas del Sur", categoria: "Frutas", origen: "Osorno, Los Lagos", normal: 3600, oferta: 2790, enOferta: true, unidad: "500g", img: "assets/img_frutilla.jpg", stock: 25 },
+    { id: 5, nombre: "Manzana Fuji Roja", categoria: "Frutas", origen: "Curicó, Maule", normal: 1990, oferta: 1990, enOferta: false, unidad: "kg", img: "assets/img_manzana.jpg", stock: 45 },
+    { id: 6, nombre: "Papa Chilota", categoria: "Tubérculos", origen: "Isla de Chiloé", normal: 1500, oferta: 1150, enOferta: true, unidad: "kg", img: "assets/img_papa.jpg", stock: 80 },
+    { id: 7, nombre: "Zanahoria Orgánica", categoria: "Verduras", origen: "Valle de Aconcagua", normal: 1100, oferta: 1100, enOferta: false, unidad: "kg", img: "assets/img_zanahoria.jpg", stock: 60 },
+    { id: 8, nombre: "Limón Sutil", categoria: "Frutas", origen: "Pica, Tarapacá", normal: 1900, oferta: 1490, enOferta: true, unidad: "kg", img: "assets/img_limon.jpg", stock: 55 },
+    { id: 9, nombre: "Zapallo Camote", categoria: "Verduras", origen: "Colchagua", normal: 1400, oferta: 1400, enOferta: false, unidad: "kg", img: "assets/img_zapallo.jpg", stock: 30 },
+    { id: 10, nombre: "Cebolla Morada", categoria: "Tubérculos", origen: "Melipilla", normal: 1600, oferta: 1600, enOferta: false, unidad: "kg", img: "assets/img_cebolla.jpg", stock: 45 }
+];
+
+const CATEGORIAS = ["Todos", "Ofertas", "Favoritos", "Frutas", "Verduras", "Tubérculos"];
+let categoriaActiva = "Todos";
+let ordenActivo = "ofertas";
+let busqueda = "";
+const favoritos = new Set([1, 2]);
+const carrito = new Map([[1, 1], [2, 1]]);
+let cuponActivo = "";
+
+const clp = n => "$" + Number(n).toLocaleString("es-CL");
+const dcto = p => (p.enOferta && p.oferta < p.normal) ? Math.round(((p.normal - p.oferta) * 100) / p.normal) : 0;
+const vigente = p => p.enOferta ? p.oferta : p.normal;
+
+function evaluarCupon(code, subtotal) {
+    if (subtotal <= 0) return { ok: false, code: "", desc: 0, msg: "Agrega productos antes de aplicar un cupón." };
+    const c = (code || "").trim().toUpperCase();
+    if (!c) return { ok: false, code: "", desc: 0, msg: "Ingresa un código (CAMPO10, FRESCO15 o COSECHA500)." };
+    if (c === "CAMPO10") return { ok: true, code: c, desc: Math.round(subtotal * 0.10), msg: "CAMPO10 aplicado (10% de descuento)." };
+    if (c === "FRESCO15") {
+        if (subtotal < 5000) return { ok: false, code: c, desc: 0, msg: "FRESCO15 requiere compra mínima de $5.000." };
+        return { ok: true, code: c, desc: Math.round(subtotal * 0.15), msg: "FRESCO15 aplicado (15% de descuento)." };
+    }
+    if (c === "COSECHA500") {
+        if (subtotal < 2500) return { ok: false, code: c, desc: 0, msg: "COSECHA500 requiere compra mínima de $2.500." };
+        return { ok: true, code: c, desc: Math.min(subtotal, 500), msg: "COSECHA500 aplicado ($500 de descuento)." };
+    }
+    return { ok: false, code: c, desc: 0, msg: "Código no reconocido. Prueba CAMPO10 o FRESCO15." };
+}
+
+function renderChips() {
+    const row = document.getElementById("chipRow");
+    row.innerHTML = CATEGORIAS.map(c =>
+        `<button type="button" class="chip ${c === categoriaActiva ? "active" : ""}" data-cat="${c}">${c}</button>`
+    ).join("");
+    row.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+            categoriaActiva = btn.dataset.cat;
+            renderChips();
+            renderCatalog();
+        });
+    });
+}
+
+function renderCatalog() {
+    const q = busqueda.toLowerCase();
+    let list = PRODUCTOS.filter(p => {
+        if (categoriaActiva === "Ofertas" && !p.enOferta) return false;
+        if (categoriaActiva === "Favoritos" && !favoritos.has(p.id)) return false;
+        if (!["Todos", "Ofertas", "Favoritos"].includes(categoriaActiva) && p.categoria !== categoriaActiva) return false;
+        if (q && !(p.nombre.toLowerCase().includes(q) || p.origen.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q))) return false;
+        return true;
+    });
+
+    list.sort((a, b) => {
+        if (ordenActivo === "precio") return vigente(a) - vigente(b);
+        if (ordenActivo === "descuento") return dcto(b) - dcto(a);
+        if (ordenActivo === "az") return a.nombre.localeCompare(b.nombre, "es");
+        return Number(b.enOferta) - Number(a.enOferta) || a.nombre.localeCompare(b.nombre, "es");
+    });
+
+    const el = document.getElementById("catalogList");
+    if (!list.length) {
+        el.innerHTML = `<p style="color:var(--muted); padding:16px 0;">Sin productos para este filtro.</p>`;
+        return;
+    }
+
+    el.innerHTML = list.map(p => {
+        const cant = carrito.get(p.id) || 0;
+        const pct = dcto(p);
+        const isFav = favoritos.has(p.id);
+        return `
+            <article class="prod-card">
+                <div class="prod-img-wrap">
+                    <img src="${p.img}" alt="${p.nombre}">
+                    ${pct > 0 ? `<span class="badge-off">-${pct}%</span>` : ""}
+                    <button type="button" class="fav-btn ${isFav ? "is-fav" : ""}" data-fav="${p.id}" title="Favorito">${isFav ? "&#9829;" : "&#9825;"}</button>
+                </div>
+                <div class="prod-body">
+                    <span class="prod-origin">${p.categoria} | ${p.origen}</span>
+                    <h3>${p.nombre}</h3>
+                    <div class="prod-footer">
+                        <div class="price-box">
+                            ${pct > 0 ? `<span class="old">${clp(p.normal)}</span>` : ""}
+                            <span class="now">${clp(vigente(p))} / ${p.unidad}</span>
+                        </div>
+                        ${cant > 0
+                            ? `<div class="stepper"><button type="button" data-dec="${p.id}">-</button><span>${cant}</span><button type="button" data-inc="${p.id}">+</button></div>`
+                            : `<button type="button" class="add-btn" data-inc="${p.id}">Agregar</button>`
+                        }
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("");
+
+    el.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
+        const id = Number(b.dataset.fav);
+        if (favoritos.has(id)) favoritos.delete(id); else favoritos.add(id);
+        renderCatalog();
+    }));
+    el.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => {
+        const id = Number(b.dataset.inc);
+        carrito.set(id, (carrito.get(id) || 0) + 1);
+        renderCatalog();
+        renderBoleta();
+    }));
+    el.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => {
+        const id = Number(b.dataset.dec);
+        const next = (carrito.get(id) || 0) - 1;
+        if (next <= 0) carrito.delete(id); else carrito.set(id, next);
+        renderCatalog();
+        renderBoleta();
+    }));
+}
+
+function renderBoleta() {
+    let subtotal = 0;
+    let totalItems = 0;
+    const rows = [];
+    carrito.forEach((cant, id) => {
+        const p = PRODUCTOS.find(x => x.id === id);
+        if (!p) return;
+        const sub = vigente(p) * cant;
+        subtotal += sub;
+        totalItems += cant;
+        rows.push(`<div class="boleta-line"><span>${cant} x ${p.nombre}</span><strong>${clp(sub)}</strong></div>`);
+    });
+
+    document.getElementById("boletaCount").textContent = `${totalItems} ${totalItems === 1 ? "ítem" : "ítems"}`;
+    document.getElementById("boletaLines").innerHTML = rows.length
+        ? rows.join("")
+        : `<span style="color:var(--muted);">Agrega productos del catálogo para calcular tu pedido.</span>`;
+
+    let descuento = 0;
+    const msgEl = document.getElementById("couponMsg");
+    if (cuponActivo) {
+        const res = evaluarCupon(cuponActivo, subtotal);
+        if (res.ok) {
+            descuento = res.desc;
+            msgEl.style.color = "var(--pine)";
+            msgEl.textContent = res.msg;
+        } else {
+            cuponActivo = "";
+            msgEl.style.color = "var(--terracotta)";
+            msgEl.textContent = res.msg;
+        }
+    }
+
+    document.getElementById("totSubtotal").textContent = clp(subtotal);
+    const rowDesc = document.getElementById("rowDescuento");
+    if (descuento > 0) {
+        rowDesc.style.display = "flex";
+        document.getElementById("lblDescuento").textContent = `Cupón ${cuponActivo}`;
+        document.getElementById("totDescuento").textContent = `-${clp(descuento)}`;
+    } else {
+        rowDesc.style.display = "none";
+    }
+    document.getElementById("totFinal").textContent = clp(Math.max(0, subtotal - descuento));
+}
+
+document.getElementById("searchBox").addEventListener("input", e => { busqueda = e.target.value; renderCatalog(); });
+document.getElementById("sortSelect").addEventListener("change", e => { ordenActivo = e.target.value; renderCatalog(); });
+document.getElementById("applyCouponBtn").addEventListener("click", () => {
+    const val = document.getElementById("couponInput").value;
+    let subtotal = 0;
+    carrito.forEach((cant, id) => {
+        const p = PRODUCTOS.find(x => x.id === id);
+        if (p) subtotal += vigente(p) * cant;
+    });
+    const res = evaluarCupon(val, subtotal);
+    const msgEl = document.getElementById("couponMsg");
+    if (res.ok) {
+        cuponActivo = res.code;
+        msgEl.style.color = "var(--pine)";
+    } else {
+        cuponActivo = "";
+        msgEl.style.color = "var(--terracotta)";
+    }
+    msgEl.textContent = res.msg;
+    renderBoleta();
+});
+document.getElementById("couponInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("applyCouponBtn").click();
+    }
+});
+
+renderChips();
+renderCatalog();
+renderBoleta();
+
+// Real Leaflet OpenStreetMap interactive pickup calculator
+const STORE = [-36.8270, -73.0503];
+const INITIAL_CLIENT = [-36.8205, -73.0445];
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+    const rad = d => d * Math.PI / 180;
+    const dLat = rad(lat2 - lat1);
+    const dLng = rad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+if (typeof L !== "undefined") {
+    const map = L.map("leafletMap").setView([-36.8240, -73.0475], 15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    const storeIcon = L.divIcon({
+        className: "",
+        html: `<div style="width:18px;height:18px;border-radius:50%;background:#142F1F;border:3px solid #FFFDF8;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+    const clientIcon = L.divIcon({
+        className: "",
+        html: `<div style="width:18px;height:18px;border-radius:50%;background:#C4451D;border:3px solid #FFFDF8;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+
+    L.marker(STORE, { icon: storeIcon }).addTo(map).bindPopup("Verdulería Campo Fresco (Local Central)");
+    const clientMarker = L.marker(INITIAL_CLIENT, { icon: clientIcon, draggable: true }).addTo(map).bindPopup("Punto de retiro GPS");
+    const routeLine = L.polyline([STORE, INITIAL_CLIENT], { color: "#1F5135", weight: 3, dashArray: "6, 6" }).addTo(map);
+
+    function actualizarGps(lat, lng) {
+        clientMarker.setLatLng([lat, lng]);
+        routeLine.setLatLngs([STORE, [lat, lng]]);
+        const km = haversineKm(STORE[0], STORE[1], lat, lng);
+        document.getElementById("gpsCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        if (km < 0.05) {
+            document.getElementById("gpsDist").textContent = "En el local (0 m)";
+            document.getElementById("gpsEta").textContent = "Retiro directo en mostrador";
+        } else {
+            document.getElementById("gpsDist").textContent = km < 1 ? `${Math.round(km * 1000)} m del local` : `${km.toFixed(2)} km del local`;
+            const minPie = Math.max(1, Math.round((km / 4.8) * 60));
+            const minAuto = Math.max(1, Math.round((km / 25) * 60));
+            document.getElementById("gpsEta").textContent = `~${minPie} min a pie | ~${minAuto} min en auto`;
+        }
+    }
+
+    map.on("click", e => actualizarGps(e.latlng.lat, e.latlng.lng));
+    clientMarker.on("dragend", () => {
+        const p = clientMarker.getLatLng();
+        actualizarGps(p.lat, p.lng);
+    });
+    document.getElementById("resetStoreBtn").addEventListener("click", () => {
+        actualizarGps(STORE[0], STORE[1]);
+        map.panTo(STORE);
+    });
+
+    actualizarGps(INITIAL_CLIENT[0], INITIAL_CLIENT[1]);
+}
+</script>
 </body>
 </html>
