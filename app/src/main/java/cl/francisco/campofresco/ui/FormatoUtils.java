@@ -8,7 +8,8 @@ import java.util.Locale;
 import cl.francisco.campofresco.R;
 
 /**
- * Utilidades de formato de moneda chilena y resolución segura de imágenes de productos.
+ * Utilidades de formato de moneda chilena y resolución segura en tiempo de compilación
+ * de las imágenes de productos (evita reflexión getIdentifier y protege ante shrinkResources).
  */
 public final class FormatoUtils {
 
@@ -23,14 +24,32 @@ public final class FormatoUtils {
     }
 
     public static int resolverImagenProducto(Context context, String nombreRecurso) {
-        if (nombreRecurso == null || nombreRecurso.trim().isEmpty()) {
+        if (nombreRecurso == null) {
             return R.drawable.ic_launcher_foreground;
         }
-        int id = context.getResources().getIdentifier(
-                nombreRecurso.trim(),
-                "drawable",
-                context.getPackageName()
-        );
-        return id != 0 ? id : R.drawable.ic_launcher_foreground;
+        switch (nombreRecurso.trim()) {
+            case "img_palta":
+                return R.drawable.img_palta;
+            case "img_tomate":
+                return R.drawable.img_tomate;
+            case "img_lechuga":
+                return R.drawable.img_lechuga;
+            case "img_frutilla":
+                return R.drawable.img_frutilla;
+            case "img_manzana":
+                return R.drawable.img_manzana;
+            case "img_papa":
+                return R.drawable.img_papa;
+            case "img_zanahoria":
+                return R.drawable.img_zanahoria;
+            case "img_limon":
+                return R.drawable.img_limon;
+            case "img_zapallo":
+                return R.drawable.img_zapallo;
+            case "img_cebolla":
+                return R.drawable.img_cebolla;
+            default:
+                return R.drawable.ic_launcher_foreground;
+        }
     }
 }

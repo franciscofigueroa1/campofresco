@@ -2,8 +2,11 @@ package cl.francisco.campofresco.ui;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -189,7 +192,8 @@ public class MapaRetiroActivity extends AppCompatActivity {
         });
         mapView.getOverlays().add(0, eventosMapa);
 
-        actualizarPuntoSeleccionado(latActual, lngActual, null, true);
+        mapView.getController().setCenter(puntoInicial);
+        actualizarPuntoSeleccionado(latActual, lngActual, null, false);
     }
 
     private void solicitarPermisoYConsultarGps() {
@@ -235,14 +239,32 @@ public class MapaRetiroActivity extends AppCompatActivity {
                     if (location != null) {
                         aplicarUbicacionGps(location.getLatitude(), location.getLongitude());
                     } else {
-                        tvEstadoGps.setText(R.string.gps_no_disponible);
-                        Toast.makeText(this, R.string.gps_no_disponible, Toast.LENGTH_LONG).show();
+                        intentarLocationManagerNativo();
                     }
                 })
-                .addOnFailureListener(this, e -> {
-                    tvEstadoGps.setText(R.string.gps_no_disponible);
-                    Toast.makeText(this, R.string.gps_no_disponible, Toast.LENGTH_LONG).show();
-                });
+                .addOnFailureListener(this, e -> intentarLocationManagerNativo());
+    }
+
+    @SuppressLint("MissingPermission")
+    private void intentarLocationManagerNativo() {
+        LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        Location loc = null;
+        if (lm != null) {
+            try {
+                loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                if (loc == null) {
+                    loc = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                loc = null;
+            }
+        }
+        if (loc != null) {
+            aplicarUbicacionGps(loc.getLatitude(), loc.getLongitude());
+        } else {
+            tvEstadoGps.setText(R.string.gps_no_disponible);
+            Toast.makeText(this, R.string.gps_no_disponible, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void aplicarUbicacionGps(double lat, double lng) {

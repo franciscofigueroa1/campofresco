@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campo Fresco | Aplicación Android (Java)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-dark: #184E24;
+            --green-primary: #256D34;
+            --green-light: #E6F3E8;
+            --green-tint: #F4F8F4;
+            --orange: #D95D00;
+            --orange-soft: #FFF2E6;
+            --surface: #FFFFFF;
+            --bg: #F3F6F2;
+            --ink: #18221A;
+            --muted: #526256;
+            --border: #DCE5DD;
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+        }
+        a { color: var(--green-primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .topbar {
+            background: var(--green-dark);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .topbar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #2E7D32;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .nav-links a { color: #E6F3E8; }
+        .nav-links a.btn-repo {
+            background: var(--orange);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .nav-links a.btn-repo:hover { text-decoration: none; opacity: 0.94; }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 20px 64px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 32px;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+        .kicker {
+            display: inline-block;
+            background: var(--green-light);
+            color: var(--green-dark);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: clamp(30px, 4.2vw, 44px);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            color: var(--green-dark);
+            margin-bottom: 14px;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 22px;
+            max-width: 58ch;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .btn-primary { background: var(--green-dark); color: #fff; }
+        .btn-primary:hover { text-decoration: none; background: var(--green-primary); }
+        .btn-outline { background: var(--surface); color: var(--green-dark); border-color: var(--border); }
+        .btn-outline:hover { text-decoration: none; border-color: var(--green-primary); }
+
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .phone-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .phone-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .tab-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .tab-btn.active {
+            background: var(--green-dark);
+            color: #fff;
+            border-color: var(--green-dark);
+        }
+        .phone {
+            width: 320px;
+            background: #141B16;
+            border-radius: 34px;
+            padding: 12px;
+            box-shadow: 0 20px 50px rgba(24, 78, 36, 0.18);
+        }
+        .phone-screen {
+            background: var(--bg);
+            border-radius: 24px;
+            overflow: hidden;
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+        }
+        .app-bar {
+            background: var(--green-dark);
+            color: #fff;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .app-bar strong { font-size: 14px; display: block; }
+        .app-bar small { font-size: 11px; color: var(--green-light); }
+        .app-bar span.tag {
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 11px;
+        }
+        .screen-body {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mini-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid var(--border);
+        }
+        .prod-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .prod-row img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .prod-info { flex: 1; min-width: 0; }
+        .prod-info h4 { font-size: 13px; color: var(--ink); }
+        .prod-info .cat {
+            display: inline-block;
+            background: var(--green-light);
+            color: var(--green-dark);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 6px;
+            margin-bottom: 3px;
+        }
+        .prod-info .price {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+        .prod-info .old {
+            text-decoration: line-through;
+            color: var(--muted);
+            font-size: 11px;
+            margin-right: 6px;
+            font-weight: 500;
+        }
+        .offer-pill {
+            background: var(--orange);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .mini-bar {
+            margin-top: auto;
+            background: var(--green-dark);
+            color: #fff;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .mini-bar .cta {
+            background: var(--orange);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        .map-sim {
+            height: 220px;
+            border-radius: 12px;
+            background:
+                linear-gradient(rgba(24,78,36,0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+                linear-gradient(90deg, rgba(24,78,36,0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+                #E3EFE5;
+            position: relative;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .map-pin {
+            position: absolute;
+            background: var(--green-dark);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .map-pin.client { background: var(--orange); }
+        .map-line {
+            position: absolute;
+            left: 72px;
+            top: 86px;
+            width: 118px;
+            height: 3px;
+            background: var(--green-primary);
+            transform: rotate(24deg);
+            transform-origin: left center;
+        }
+
+        section { margin-bottom: 48px; }
+        h2 {
+            font-size: 24px;
+            color: var(--green-dark);
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .section-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+        }
+        .card h3 {
+            font-size: 16px;
+            color: var(--green-dark);
+            margin-bottom: 6px;
+        }
+        .card p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .card code {
+            font-size: 12px;
+            background: var(--green-tint);
+            color: var(--green-dark);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+        }
+        .gal-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .gal-item img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+        }
+        .gal-body { padding: 10px 12px; }
+        .gal-body strong { display: block; font-size: 14px; color: var(--ink); }
+        .gal-body span { font-size: 13px; color: var(--green-dark); font-weight: 700; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--green-light);
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+        tr:last-child td { border-bottom: none; }
+
+        .code-box {
+            background: #141C16;
+            color: #E6F3E8;
+            padding: 16px 18px;
+            border-radius: 14px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 860px) {
+            .hero { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="#inicio">
+            <span class="brand-mark">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3C16.5 3 19 7.5 17.5 13C16 18 12 21 12 21C12 21 8 18 6.5 13C5 7.5 7.5 3 12 3Z" fill="#81C784"/>
+                    <path d="M12 6V18M12 10L15.5 7.5M12 13L8.5 10.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            Campo Fresco
+        </a>
+        <nav class="nav-links">
+            <a href="#modulos">Módulos</a>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#rubrica">Rúbrica</a>
+            <a href="#compilar">Compilar</a>
+            <a class="btn-repo" href="https://github.com/franciscofigueroa1/campofresco" target="_blank" rel="noopener">Ver Repositorio</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container" id="inicio">
+    <section class="hero">
+        <div>
+            <span class="kicker">Examen Final Android (Java) | IP Virginio Gómez 2026-2</span>
+            <h1>Verdulería Campo Fresco</h1>
+            <p>
+                Aplicación móvil nativa desarrollada en Java y Android Studio para consultar ofertas diarias,
+                explorar productos agrícolas con fotografía, armar pedidos persistentes en SQLite y definir
+                el punto de retiro mediante GPS y mapa interactivo.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="https://github.com/franciscofigueroa1/campofresco" target="_blank" rel="noopener">Abrir código en GitHub</a>
+                <a class="btn btn-outline" href="https://github.com/franciscofigueroa1/campofresco/blob/main/docs/ANALISIS_REQUISITOS.md" target="_blank" rel="noopener">Análisis de Requisitos</a>
+            </div>
+            <div class="meta-pills">
+                <span class="pill">Java 11 / SDK 37</span>
+                <span class="pill">SQLite Local</span>
+                <span class="pill">PBKDF2-HMAC-SHA256</span>
+                <span class="pill">OpenStreetMap + GPS</span>
+                <span class="pill">Acelerómetro + Service</span>
+            </div>
+        </div>
+
+        <div class="phone-wrap">
+            <div class="phone-tabs" role="tablist" aria-label="Pantallas de la app">
+                <button class="tab-btn active" onclick="mostrarPantalla('catalogo', this)">Catálogo</button>
+                <button class="tab-btn" onclick="mostrarPantalla('login', this)">Acceso</button>
+                <button class="tab-btn" onclick="mostrarPantalla('mapa', this)">Mapa GPS</button>
+                <button class="tab-btn" onclick="mostrarPantalla('historial', this)">Historial</button>
+            </div>
+            <div class="phone">
+                <div class="phone-screen" id="phoneScreen"></div>
+            </div>
+            <small style="color: var(--muted); margin-top: 8px; font-size: 12px;">Vista previa interactiva de las pantallas implementadas en Android</small>
+        </div>
+    </section>
+
+    <section id="modulos">
+        <h2>Arquitectura y módulos implementados</h2>
+        <p class="section-sub">Organización modular en paquetes Java (<code>data</code>, <code>model</code>, <code>security</code>, <code>sensor</code>, <code>service</code>, <code>ui</code>, <code>util</code>) con 4 suites de pruebas unitarias.</p>
+        <div class="grid-3">
+            <article class="card">
+                <h3>Base de datos SQLite</h3>
+                <p>4 tablas relacionadas con llaves foráneas (<code>usuarios</code>, <code>productos</code>, <code>pedidos</code>, <code>detalle_pedido</code>), 10 productos precargados y descuento de stock en transacción atómica.</p>
+            </article>
+            <article class="card">
+                <h3>Seguridad de acceso</h3>
+                <p>Cifrado de claves con <code>PBKDF2WithHmacSHA256</code> y salt aleatorio de 16 bytes, comparación en tiempo constante, bloqueo tras 5 intentos fallidos, consultas SQL parametrizadas y <code>data_extraction_rules.xml</code>.</p>
+            </article>
+            <article class="card">
+                <h3>GPS y Mapa interactivo</h3>
+                <p>Permisos en tiempo de ejecución con <code>FusedLocationProviderClient</code>, respaldo nativo <code>LocationManager</code>, mapa OpenStreetMap (<code>osmdroid</code>) sin API Key expuesta y cálculo de distancia Haversine.</p>
+            </article>
+            <article class="card">
+                <h3>Procesos en segundo plano</h3>
+                <p><code>PedidoExecutor</code> para lectura y escritura SQLite fuera del hilo principal y <code>PedidoProcesoService</code> con <code>ScheduledExecutorService</code> actualizando estados del pedido en tiempo real.</p>
+            </article>
+            <article class="card">
+                <h3>Sensor acelerómetro</h3>
+                <p><code>AcelerometroHelper</code> mide aceleración X/Y/Z y fuerza G en vivo, detecta agitación con enfriamiento de 1,5 s para actualizar ofertas y opera de forma segura si el equipo no posee hardware de sensor.</p>
+            </article>
+            <article class="card">
+                <h3>Interfaz Android completa</h3>
+                <p>Integra <code>ConstraintLayout</code>, <code>LinearLayout</code>, <code>TableLayout</code>, <code>ScrollView</code>, <code>RecyclerView</code>, <code>CardView</code>, <code>Spinner</code>, <code>EditText</code>, <code>Button</code> y módulos reutilizables.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="catalogo">
+        <h2>Catálogo visual incluido en la aplicación</h2>
+        <p class="section-sub">Fotografías integradas en <code>drawable-nodpi</code> y resueltas en tiempo de compilación desde <code>FormatoUtils</code>.</p>
+        <div class="gallery">
+            <div class="gal-item"><img src="assets/img_palta.jpg" alt="Palta Hass Primera"><div class="gal-body"><strong>Palta Hass Primera</strong><span>$3.890 / kg (-19%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_tomate.jpg" alt="Tomate Limachino"><div class="gal-body"><strong>Tomate Limachino</strong><span>$1.590 / kg (-28%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_lechuga.jpg" alt="Lechuga Costina"><div class="gal-body"><strong>Lechuga Costina</strong><span>$890 / unidad (-26%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_frutilla.jpg" alt="Frutillas del Sur"><div class="gal-body"><strong>Frutillas del Sur</strong><span>$2.790 / 500g (-23%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_papa.jpg" alt="Papa Chilota"><div class="gal-body"><strong>Papa Chilota</strong><span>$1.150 / kg (-23%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_limon.jpg" alt="Limón Sutil"><div class="gal-body"><strong>Limón Sutil</strong><span>$1.490 / kg (-22%)</span></div></div>
+            <div class="gal-item"><img src="assets/img_manzana.jpg" alt="Manzana Fuji Roja"><div class="gal-body"><strong>Manzana Fuji Roja</strong><span>$1.990 / kg</span></div></div>
+            <div class="gal-item"><img src="assets/img_zanahoria.jpg" alt="Zanahoria Orgánica"><div class="gal-body"><strong>Zanahoria Orgánica</strong><span>$1.100 / kg</span></div></div>
+        </div>
+    </section>
+
+    <section id="rubrica">
+        <h2>Cobertura de criterios de evaluación</h2>
+        <p class="section-sub">Trazabilidad directa entre los 8 criterios de la rúbrica (80 puntos) y las clases del repositorio.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Criterio (10 pts)</th>
+                    <th>Implementación verificable</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1. Creación de Activitys</td><td><code>LoginActivity</code>, <code>MainActivity</code>, <code>DetalleProductoActivity</code>, <code>PedidoActivity</code>, <code>MapaRetiroActivity</code>, <code>HistorialPedidosActivity</code></td></tr>
+                <tr><td>2. Creación de procesos</td><td><code>PedidoExecutor</code> (<code>ExecutorService</code> + <code>Handler</code>) y <code>PedidoProcesoService</code> (<code>ScheduledExecutorService</code>)</td></tr>
+                <tr><td>3. Trabajo con sensores</td><td><code>AcelerometroHelper</code> (<code>SensorManager</code>, fuerza G, detección de agitación y control de ausencia de hardware)</td></tr>
+                <tr><td>4. GPS y Mapas</td><td><code>MapaRetiroActivity</code> (permisos en tiempo de ejecución, <code>FusedLocationProviderClient</code>, OpenStreetMap y <code>UbicacionUtils</code>)</td></tr>
+                <tr><td>5. Elementos de seguridad</td><td><code>SeguridadUtils</code> (PBKDF2-HMAC-SHA256 + salt), <code>SessionManager</code>, bloqueo por intentos fallidos, SQL parametrizado y actividades privadas</td></tr>
+                <tr><td>6. Elementos de UI</td><td><code>ConstraintLayout</code>, <code>LinearLayout</code>, <code>TableLayout</code>, <code>ScrollView</code>, <code>RecyclerView</code>, <code>CardView</code>, <code>Spinner</code>, <code>EditText</code>, <code>Button</code> e iconos vectoriales</td></tr>
+                <tr><td>7. Base de datos</td><td><code>CampoFrescoDbHelper</code>, <code>UsuarioDao</code>, <code>ProductoDao</code> y <code>PedidoDao</code> (SQLite transaccional)</td></tr>
+                <tr><td>8. Proyecto y Git</td><td>App completa Campo Fresco, análisis de requisitos, 4 suites de pruebas unitarias e historial escalonado de commits</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="compilar">
+        <h2>Ejecución y cuenta demo</h2>
+        <p class="section-sub">El proyecto funciona sin claves privadas externas. Al abrirlo por primera vez en Android Studio se crea la cuenta de prueba <code>cliente@campofresco.cl</code> / <code>Campo2026</code>.</p>
+        <div class="code-box">git clone https://github.com/franciscofigueroa1/campofresco.git
+cd campofresco
+./gradlew testDebugUnitTest assembleDebug</div>
+    </section>
+</main>
+
+<footer>
+    Francisco Figueroa | Taller de Nuevas Tecnologías (PA26-04724) | Instituto Profesional Virginio Gómez, 2026
+</footer>
+
+<script>
+const pantallas = {
+    catalogo: `
+        <div class="app-bar">
+            <div><strong>Campo Fresco</strong><small>Cliente: Francisco Figueroa</small></div>
+            <span class="tag">Salir</span>
+        </div>
+        <div class="screen-body">
+            <div class="mini-card" style="font-size:11px; color:#526256; display:flex; justify-content:space-between;">
+                <span>Buscar fruta o verdura...</span><strong style="color:#184E24;">Todos v</strong>
+            </div>
+            <div class="mini-card" style="background:#E6F3E8; border-color:#C7E2CB; font-size:11px; color:#184E24;">
+                <strong>Sensor acelerómetro activo</strong><br>X: 0.1  Y: 0.2  Z: 9.8 (1.00 G) | Agita para ofertas
+            </div>
+            <div class="mini-card">
+                <div class="prod-row">
+                    <img src="assets/img_palta.jpg" alt="Palta">
+                    <div class="prod-info">
+                        <span class="cat">Frutas</span> <span class="offer-pill">-19%</span>
+                        <h4>Palta Hass Primera</h4>
+                        <div><span class="old">$4.800</span><span class="price">$3.890 / kg</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mini-card">
+                <div class="prod-row">
+                    <img src="assets/img_tomate.jpg" alt="Tomate">
+                    <div class="prod-info">
+                        <span class="cat">Verduras</span> <span class="offer-pill">-28%</span>
+                        <h4>Tomate Limachino</h4>
+                        <div><span class="old">$2.200</span><span class="price">$1.590 / kg</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mini-bar">
+                <div><small style="color:#E6F3E8; display:block;">2 productos en tu pedido</small><strong>Total: $5.480</strong></div>
+                <span class="cta">Ver pedido</span>
+            </div>
+        </div>
+    `,
+    login: `
+        <div class="app-bar">
+            <div><strong>Campo Fresco</strong><small>Acceso seguro de clientes</small></div>
+            <span class="tag">SQLite</span>
+        </div>
+        <div class="screen-body" style="justify-content:center;">
+            <div class="mini-card" style="padding:16px;">
+                <h4 style="color:#184E24; margin-bottom:4px;">Ingreso de Clientes</h4>
+                <p style="font-size:11px; color:#526256; margin-bottom:12px;">PBKDF2-HMAC-SHA256 + salt aleatorio</p>
+                <div style="border:1px solid #DCE5DD; border-radius:8px; padding:8px; font-size:12px; margin-bottom:8px;">cliente@campofresco.cl</div>
+                <div style="border:1px solid #DCE5DD; border-radius:8px; padding:8px; font-size:12px; margin-bottom:12px;">*********</div>
+                <div style="background:#184E24; color:#fff; text-align:center; padding:9px; border-radius:10px; font-weight:700; font-size:12px;">Iniciar sesión</div>
+            </div>
+            <div class="mini-card" style="background:#E6F3E8; font-size:11px; color:#184E24;">
+                Cuenta demo precargada:<br><strong>cliente@campofresco.cl / Campo2026</strong>
+            </div>
+        </div>
+    `,
+    mapa: `
+        <div class="app-bar">
+            <div><strong>Ubicación de Retiro</strong><small>GPS y mapa OpenStreetMap</small></div>
+            <span class="tag">Volver</span>
+        </div>
+        <div class="screen-body">
+            <div class="map-sim">
+                <div class="map-line"></div>
+                <div class="map-pin" style="left:16px; top:68px;">Local Campo Fresco</div>
+                <div class="map-pin client" style="right:18px; bottom:52px;">Punto de retiro GPS</div>
+            </div>
+            <div class="mini-card" style="font-size:11px;">
+                <strong style="color:#184E24;">Ubicación GPS obtenida</strong><br>
+                <span style="color:#526256;">GPS: -36.82050, -73.04450 | 890 m del local</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <div style="flex:1; background:#E6F3E8; color:#184E24; text-align:center; padding:8px; border-radius:8px; font-size:11px; font-weight:700;">Usar mi GPS</div>
+                <div style="flex:1; background:#fff; border:1px solid #DCE5DD; text-align:center; padding:8px; border-radius:8px; font-size:11px; font-weight:700;">Retiro en local</div>
+            </div>
+            <div style="background:#184E24; color:#fff; text-align:center; padding:10px; border-radius:10px; font-weight:700; font-size:12px;">Confirmar punto de retiro</div>
+        </div>
+    `,
+    historial: `
+        <div class="app-bar">
+            <div><strong>Mis Pedidos</strong><small>Historial en base de datos local</small></div>
+            <span class="tag">Volver</span>
+        </div>
+        <div class="screen-body">
+            <div class="mini-card" style="background:#FFF2E6; border-color:#F6D1B0; font-size:11px; color:#D95D00; font-weight:700;">
+                Proceso en segundo plano: Pedido #1 pasó a 'Listo para retiro'
+            </div>
+            <div class="mini-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <strong style="color:#184E24; font-size:13px;">Pedido #1</strong>
+                    <span style="background:#E6F3E8; color:#184E24; font-size:10px; font-weight:700; padding:2px 8px; border-radius:6px;">Listo para retiro</span>
+                </div>
+                <div style="font-size:11px; color:#526256; margin-bottom:6px;">2026-12-11 | Retiro: Hoy 14:00 - 17:00</div>
+                <div style="font-size:11px; color:#18221A;">- 1 x Palta Hass Primera ($3.890)<br>- 1 x Tomate Limachino ($1.590)</div>
+                <div style="text-align:right; font-weight:800; color:#184E24; font-size:13px; margin-top:6px;">Total pagado: $5.480</div>
+            </div>
+        </div>
+    `
+};
+
+function mostrarPantalla(clave, boton) {
+    document.getElementById('phoneScreen').innerHTML = pantallas[clave];
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (boton) boton.classList.add('active');
+}
+mostrarPantalla('catalogo', document.querySelector('.tab-btn'));
+</script>
+</body>
+</html>
