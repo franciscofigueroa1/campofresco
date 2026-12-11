@@ -85,4 +85,28 @@
     <string name="gps_ubicacion_obtenida">Ubicación GPS obtenida correctamente</string>
     <string name="gps_permiso_denegado">Permiso de ubicación denegado. Puedes marcar el punto tocando el mapa.</string>
     <string name="gps_no_disponible">No se pudo obtener señal GPS. Toca directamente en el mapa para fijar tu retiro.</string>
+
+    <string name="label_cupon">Cupón promocional</string>
+    <string name="cupon_ayuda">Códigos disponibles: CAMPO10, FRESCO15, COSECHA500</string>
+    <string name="hint_cupon">Ej. CAMPO10</string>
+    <string name="btn_aplicar_cupon">Aplicar</string>
+    <string name="resumen_boleta_titulo">RESUMEN DE BOLETA</string>
+    <string name="label_subtotal_boleta">Subtotal productos</string>
+    <string name="label_descuento_cupon">Descuento cupón</string>
+
+    <string name="etapa_recibido">Recibido</string>
+    <string name="etapa_preparacion">Preparando</string>
+    <string name="etapa_listo">Listo</string>
+    <string name="btn_repetir_pedido">Repetir pedido</string>
+
+    <string name="btn_mi_perfil">Perfil</string>
+    <string name="titulo_mi_perfil">Mi Perfil</string>
+    <string name="subtitulo_mi_perfil">Resumen de cuenta y seguridad</string>
+    <string name="stat_pedidos">Pedidos</string>
+    <string name="stat_favoritos">Favoritos</string>
+    <string name="stat_compras">Acumulado</string>
+    <string name="titulo_cambiar_clave">Actualizar contraseña</string>
+    <string name="hint_clave_actual">Contraseña actual</string>
+    <string name="hint_clave_nueva">Nueva contraseña (mín. 6 caracteres, letras y números)</string>
+    <string name="btn_actualizar_clave">Guardar nueva contraseña</string>
 </resources>

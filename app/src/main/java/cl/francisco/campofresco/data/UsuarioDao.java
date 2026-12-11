@@ -133,6 +133,54 @@ public class UsuarioDao {
         }
     }
 
+    public ResultadoAuth cambiarPassword(long usuarioId, String passwordActual, String passwordNueva) {
+        if (usuarioId <= 0L) {
+            return ResultadoAuth.error("Sesión inválida.");
+        }
+        if (!SeguridadUtils.esPasswordValida(passwordNueva)) {
+            return ResultadoAuth.error("La nueva clave debe tener mínimo 6 caracteres, letras y números.");
+        }
+
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        String hashActual;
+        String saltActual;
+        try (Cursor c = db.query(
+                CampoFrescoDbHelper.TABLA_USUARIOS,
+                new String[]{"password_hash", "password_salt"},
+                "id = ?",
+                new String[]{String.valueOf(usuarioId)},
+                null,
+                null,
+                null
+        )) {
+            if (!c.moveToFirst()) {
+                return ResultadoAuth.error("Usuario no encontrado.");
+            }
+            hashActual = c.getString(0);
+            saltActual = c.getString(1);
+        }
+
+        if (!SeguridadUtils.verificarPassword(passwordActual, saltActual, hashActual)) {
+            return ResultadoAuth.error("La contraseña actual es incorrecta.");
+        }
+
+        String nuevoSalt = SeguridadUtils.generarSalt();
+        String nuevoHash = SeguridadUtils.hashPassword(passwordNueva, nuevoSalt);
+        ContentValues cv = new ContentValues();
+        cv.put("password_hash", nuevoHash);
+        cv.put("password_salt", nuevoSalt);
+        int filas = db.update(
+                CampoFrescoDbHelper.TABLA_USUARIOS,
+                cv,
+                "id = ?",
+                new String[]{String.valueOf(usuarioId)}
+        );
+        if (filas <= 0) {
+            return ResultadoAuth.error("No se pudo actualizar la contraseña.");
+        }
+        return ResultadoAuth.exito(obtenerPorId(usuarioId));
+    }
+
     private boolean existeCorreo(String correoNorm) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         try (Cursor c = db.query(

@@ -24,101 +24,102 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/barraMapa" />
 
-    <androidx.cardview.widget.CardView
+    <LinearLayout
         android:id="@+id/cardPanelMapa"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/cf_surface"
-        app:cardCornerRadius="0dp"
-        app:cardElevation="8dp"
+        android:background="@color/cf_surface"
+        android:orientation="vertical"
+        android:padding="14dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <TextView
+            android:id="@+id/tvMapaEstadoGps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/font_display"
+            android:text="@string/mapa_instruccion"
+            android:textColor="@color/cf_green_dark"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvMapaCoordenadas"
+            style="@style/TextAppearance.CampoFresco.MonoMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/tvMapaTiempoEstimado"
+            style="@style/TextAppearance.CampoFresco.MonoMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/cf_accent_orange" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:id="@+id/tvMapaEstadoGps"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/mapa_instruccion"
-                android:textColor="@color/cf_green_dark"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvMapaCoordenadas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/cf_text_secondary"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnUsarMiGps"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/btn_usar_mi_gps"
-                    android:textSize="12sp"
-                    app:cornerRadius="10dp"
-                    app:icon="@drawable/ic_my_location"
-                    app:iconGravity="textStart"
-                    app:iconPadding="6dp"
-                    app:iconSize="16dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRetiroLocal"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:text="@string/btn_retiro_en_local"
-                    android:textSize="12sp"
-                    app:cornerRadius="10dp"
-                    app:icon="@drawable/ic_pin_gps"
-                    app:iconGravity="textStart"
-                    app:iconPadding="6dp"
-                    app:iconSize="16dp" />
-            </LinearLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="@string/hint_referencia_retiro">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etReferenciaRetiro"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:maxLength="140" />
-            </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnConfirmarUbicacion"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:text="@string/btn_confirmar_ubicacion"
-                android:textSize="14sp"
-                app:cornerRadius="12dp" />
+                android:id="@+id/btnUsarMiGps"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/btn_usar_mi_gps"
+                android:textSize="12sp"
+                app:cornerRadius="8dp"
+                app:icon="@drawable/ic_my_location"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetiroLocal"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:text="@string/btn_retiro_en_local"
+                android:textSize="12sp"
+                app:cornerRadius="8dp"
+                app:icon="@drawable/ic_pin_gps"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp" />
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="@string/hint_referencia_retiro">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etReferenciaRetiro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:maxLength="140" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmarUbicacion"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="@color/cf_green_dark"
+            android:text="@string/btn_confirmar_ubicacion"
+            android:textSize="14sp"
+            app:cornerRadius="10dp" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

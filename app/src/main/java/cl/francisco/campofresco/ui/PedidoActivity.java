@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -12,6 +14,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -33,12 +36,12 @@ import cl.francisco.campofresco.security.SeguridadUtils;
 import cl.francisco.campofresco.security.SessionManager;
 import cl.francisco.campofresco.service.PedidoExecutor;
 import cl.francisco.campofresco.service.PedidoProcesoService;
+import cl.francisco.campofresco.util.CuponUtils;
 import cl.francisco.campofresco.util.UbicacionUtils;
 
 /**
- * Pantalla de confirmación de pedido.
- * Permite ajustar cantidades, elegir horario de retiro, fijar coordenadas GPS y
- * guardar la orden de forma asíncrona en SQLite iniciando el servicio de seguimiento.
+ * Pantalla de confirmación de pedido con cupones promocionales, boleta desglosada,
+ * horario de retiro, ubicación GPS interactiva y guardado asíncrono en SQLite.
  */
 public class PedidoActivity extends AppCompatActivity {
 
@@ -59,8 +62,14 @@ public class PedidoActivity extends AppCompatActivity {
     private CarritoAdapter adapter;
 
     private TextView tvPedidoVacio;
+    private EditText etCodigoCupon;
+    private TextView tvEstadoCupon;
     private TextView tvDireccionRetiro;
     private TextView tvCoordenadasRetiro;
+    private TextView tvBoletaSubtotal;
+    private LinearLayout llFilaDescuentoCupon;
+    private TextView tvLabelDescuentoCupon;
+    private TextView tvBoletaDescuento;
     private TextView tvTotalFinal;
     private Spinner spHorarioRetiro;
     private TextInputEditText etNotas;
@@ -70,6 +79,8 @@ public class PedidoActivity extends AppCompatActivity {
     private double latitudSeleccionada = LAT_LOCAL_DEFAULT;
     private double longitudSeleccionada = LNG_LOCAL_DEFAULT;
     private String direccionSeleccionada = DIRECCION_LOCAL_DEFAULT;
+    private String cuponActivoCodigo = "";
+    private int descuentoCuponActual = 0;
 
     private final ActivityResultLauncher<Intent> mapaRetiroLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -98,14 +109,20 @@ public class PedidoActivity extends AppCompatActivity {
         TextView tvBarraSubtitulo = findViewById(R.id.tvBarraSubtitulo);
         MaterialButton btnBarraAccion = findViewById(R.id.btnBarraAccion);
         tvBarraTitulo.setText(R.string.titulo_tu_pedido);
-        tvBarraSubtitulo.setText("Revisa tus productos y punto de retiro");
+        tvBarraSubtitulo.setText("Revisa tus productos, cupón y retiro");
         btnBarraAccion.setText(R.string.btn_volver);
         btnBarraAccion.setIconResource(R.drawable.ic_back);
         btnBarraAccion.setOnClickListener(v -> finish());
 
         tvPedidoVacio = findViewById(R.id.tvPedidoVacio);
+        etCodigoCupon = findViewById(R.id.etCodigoCupon);
+        tvEstadoCupon = findViewById(R.id.tvEstadoCupon);
         tvDireccionRetiro = findViewById(R.id.tvDireccionRetiro);
         tvCoordenadasRetiro = findViewById(R.id.tvCoordenadasRetiro);
+        tvBoletaSubtotal = findViewById(R.id.tvBoletaSubtotal);
+        llFilaDescuentoCupon = findViewById(R.id.llFilaDescuentoCupon);
+        tvLabelDescuentoCupon = findViewById(R.id.tvLabelDescuentoCupon);
+        tvBoletaDescuento = findViewById(R.id.tvBoletaDescuento);
         tvTotalFinal = findViewById(R.id.tvTotalFinalPedido);
         spHorarioRetiro = findViewById(R.id.spHorarioRetiro);
         etNotas = findViewById(R.id.etNotasPedido);
@@ -144,6 +161,9 @@ public class PedidoActivity extends AppCompatActivity {
         });
         rvItems.setAdapter(adapter);
 
+        MaterialButton btnAplicarCupon = findViewById(R.id.btnAplicarCupon);
+        btnAplicarCupon.setOnClickListener(v -> aplicarCupon());
+
         MaterialButton btnAbrirMapa = findViewById(R.id.btnAbrirMapaRetiro);
         btnAbrirMapa.setOnClickListener(v -> {
             Intent intentMapa = new Intent(this, MapaRetiroActivity.class);
@@ -157,6 +177,25 @@ public class PedidoActivity extends AppCompatActivity {
 
         actualizarTextoUbicacion();
         refrescarVista();
+    }
+
+    private void aplicarCupon() {
+        String codigo = etCodigoCupon.getText() == null ? "" : etCodigoCupon.getText().toString();
+        CuponUtils.ResultadoCupon res = CuponUtils.evaluarCupon(codigo, carrito.obtenerMontoTotal());
+        tvEstadoCupon.setVisibility(View.VISIBLE);
+        tvEstadoCupon.setText(res.mensaje);
+        tvEstadoCupon.setTextColor(ContextCompat.getColor(
+                this,
+                res.valido ? R.color.cf_green_primary : R.color.cf_error
+        ));
+        if (res.valido) {
+            cuponActivoCodigo = res.codigo;
+            descuentoCuponActual = res.descuentoClp;
+        } else {
+            cuponActivoCodigo = "";
+            descuentoCuponActual = 0;
+        }
+        actualizarTotalesBoleta();
     }
 
     protected void actualizarUbicacionRetiro(double lat, double lng, String direccion) {
@@ -189,7 +228,34 @@ public class PedidoActivity extends AppCompatActivity {
         boolean vacio = items.isEmpty();
         tvPedidoVacio.setVisibility(vacio ? View.VISIBLE : View.GONE);
         btnConfirmar.setEnabled(!vacio);
-        tvTotalFinal.setText("Total a pagar: " + FormatoUtils.formatearClp(carrito.obtenerMontoTotal()));
+
+        if (!cuponActivoCodigo.isEmpty()) {
+            CuponUtils.ResultadoCupon reeval = CuponUtils.evaluarCupon(cuponActivoCodigo, carrito.obtenerMontoTotal());
+            if (reeval.valido) {
+                descuentoCuponActual = reeval.descuentoClp;
+            } else {
+                cuponActivoCodigo = "";
+                descuentoCuponActual = 0;
+                tvEstadoCupon.setVisibility(View.VISIBLE);
+                tvEstadoCupon.setTextColor(ContextCompat.getColor(this, R.color.cf_error));
+                tvEstadoCupon.setText(reeval.mensaje);
+            }
+        }
+        actualizarTotalesBoleta();
+    }
+
+    private void actualizarTotalesBoleta() {
+        int subtotal = carrito.obtenerMontoTotal();
+        int totalFinal = Math.max(0, subtotal - descuentoCuponActual);
+        tvBoletaSubtotal.setText(FormatoUtils.formatearClp(subtotal));
+        if (descuentoCuponActual > 0) {
+            llFilaDescuentoCupon.setVisibility(View.VISIBLE);
+            tvLabelDescuentoCupon.setText("Cupón " + cuponActivoCodigo);
+            tvBoletaDescuento.setText("-" + FormatoUtils.formatearClp(descuentoCuponActual));
+        } else {
+            llFilaDescuentoCupon.setVisibility(View.GONE);
+        }
+        tvTotalFinal.setText("Total a pagar: " + FormatoUtils.formatearClp(totalFinal));
     }
 
     private void confirmarPedido() {
@@ -206,7 +272,14 @@ public class PedidoActivity extends AppCompatActivity {
         }
 
         String horario = String.valueOf(spHorarioRetiro.getSelectedItem());
-        String notas = etNotas.getText() == null ? "" : SeguridadUtils.sanitizarTexto(etNotas.getText().toString(), 180);
+        String notasUsuario = etNotas.getText() == null ? "" : SeguridadUtils.sanitizarTexto(etNotas.getText().toString(), 150);
+        String notasFinal = notasUsuario;
+        if (!cuponActivoCodigo.isEmpty() && descuentoCuponActual > 0) {
+            String etiquetaCupon = "Cupón " + cuponActivoCodigo + " (-" + FormatoUtils.formatearClp(descuentoCuponActual) + ")";
+            notasFinal = notasUsuario.isEmpty() ? etiquetaCupon : etiquetaCupon + " | " + notasUsuario;
+        }
+
+        int totalFinal = Math.max(0, carrito.obtenerMontoTotal() - descuentoCuponActual);
         String fecha = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
 
         Pedido nuevoPedido = new Pedido(
@@ -214,12 +287,12 @@ public class PedidoActivity extends AppCompatActivity {
                 usuarioId,
                 fecha,
                 horario,
-                carrito.obtenerMontoTotal(),
+                totalFinal,
                 "Recibido",
                 latitudSeleccionada,
                 longitudSeleccionada,
                 direccionSeleccionada,
-                notas
+                notasFinal
         );
 
         btnConfirmar.setEnabled(false);
@@ -244,7 +317,6 @@ public class PedidoActivity extends AppCompatActivity {
 
             carrito.vaciar();
 
-            // Iniciar servicio local en segundo plano para avanzar el estado del pedido
             Intent serviceIntent = new Intent(this, PedidoProcesoService.class);
             serviceIntent.putExtra(PedidoProcesoService.EXTRA_PEDIDO_ID, pedidoId);
             startService(serviceIntent);

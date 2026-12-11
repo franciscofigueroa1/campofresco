@@ -45,6 +45,7 @@ import cl.francisco.campofresco.ui.FormatoUtils;
 import cl.francisco.campofresco.ui.HistorialPedidosActivity;
 import cl.francisco.campofresco.ui.LoginActivity;
 import cl.francisco.campofresco.ui.PedidoActivity;
+import cl.francisco.campofresco.ui.PerfilActivity;
 import cl.francisco.campofresco.ui.ProductoAdapter;
 import cl.francisco.campofresco.ui.UiInsetsHelper;
 
@@ -304,6 +305,11 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnHistorial = findViewById(R.id.btnHistorialPedidos);
         btnHistorial.setOnClickListener(v ->
                 startActivity(new Intent(this, HistorialPedidosActivity.class))
+        );
+
+        MaterialButton btnPerfil = findViewById(R.id.btnPerfilCliente);
+        btnPerfil.setOnClickListener(v ->
+                startActivity(new Intent(this, PerfilActivity.class))
         );
 
         MaterialButton btnVerPedido = findViewById(R.id.btnVerPedido);

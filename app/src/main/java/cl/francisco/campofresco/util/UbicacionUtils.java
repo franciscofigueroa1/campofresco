@@ -46,4 +46,13 @@ public final class UbicacionUtils {
     public static String formatearCoordenadas(double lat, double lng) {
         return String.format(Locale.US, "%.5f, %.5f", lat, lng);
     }
+
+    public static String estimarTiempoTraslado(double km) {
+        if (km < 0.05) {
+            return "Retiro directo en mostrador";
+        }
+        int minPie = Math.max(1, (int) Math.round((km / 4.8) * 60.0));
+        int minAuto = Math.max(1, (int) Math.round((km / 25.0) * 60.0));
+        return "~" + minPie + " min a pie | ~" + minAuto + " min en auto";
+    }
 }

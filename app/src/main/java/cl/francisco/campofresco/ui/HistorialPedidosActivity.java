@@ -7,6 +7,7 @@ import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -16,6 +17,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 
 import cl.francisco.campofresco.R;
+import cl.francisco.campofresco.data.CarritoManager;
+import cl.francisco.campofresco.data.ProductoDao;
+import cl.francisco.campofresco.model.ItemPedido;
+import cl.francisco.campofresco.model.Producto;
 import cl.francisco.campofresco.security.SessionManager;
 import cl.francisco.campofresco.service.PedidoExecutor;
 import cl.francisco.campofresco.service.PedidoProcesoService;
@@ -71,7 +76,7 @@ public class HistorialPedidosActivity extends AppCompatActivity {
 
         RecyclerView rvHistorial = findViewById(R.id.rvHistorialPedidos);
         rvHistorial.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new HistorialAdapter();
+        adapter = new HistorialAdapter(this::repetirPedidoEnCarrito);
         rvHistorial.setAdapter(adapter);
 
         long reciente = getIntent().getLongExtra(EXTRA_PEDIDO_RECIENTE, -1L);
@@ -119,5 +124,23 @@ public class HistorialPedidosActivity extends AppCompatActivity {
             adapter.actualizar(lista);
             tvVacio.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE);
         });
+    }
+
+    private void repetirPedidoEnCarrito(PedidoExecutor.PedidoConDetalle registro) {
+        ProductoDao productoDao = new ProductoDao(this);
+        CarritoManager carrito = CarritoManager.obtenerInstancia();
+        int unidadesAgregadas = 0;
+        for (ItemPedido item : registro.detalles) {
+            Producto p = productoDao.obtenerPorId(item.getProductoId());
+            if (p != null && p.getStock() > 0) {
+                unidadesAgregadas += carrito.agregar(p, item.getCantidad());
+            }
+        }
+        if (unidadesAgregadas <= 0) {
+            Toast.makeText(this, "No hay stock disponible para repetir este pedido", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, "Pedido cargado al carrito (" + unidadesAgregadas + " unidades)", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, PedidoActivity.class));
     }
 }

@@ -31,12 +31,10 @@
             android:padding="16dp">
 
             <TextView
+                style="@style/TextAppearance.CampoFresco.SectionTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/titulo_productos_pedido"
-                android:textColor="@color/cf_green_dark"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:text="@string/titulo_productos_pedido" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvItemsPedido"
@@ -56,117 +54,181 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
 
-            <!-- Horario de retiro -->
-            <androidx.cardview.widget.CardView
+            <!-- Cupón de descuento -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="@color/cf_surface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
+                android:background="@drawable/bg_card_kraft"
+                android:orientation="vertical"
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/label_cupon"
+                        android:src="@drawable/ic_ticket" />
+
+                    <TextView
+                        style="@style/TextAppearance.CampoFresco.SectionTitle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginEnd="6dp"
-                            android:contentDescription="@string/label_horario_retiro"
-                            android:src="@drawable/ic_clock" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/label_horario_retiro"
-                            android:textColor="@color/cf_green_dark"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <Spinner
-                        android:id="@+id/spHorarioRetiro"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="6dp" />
+                        android:text="@string/label_cupon"
+                        android:textSize="15sp" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
 
-            <!-- Punto de retiro GPS -->
-            <androidx.cardview.widget.CardView
+                <TextView
+                    style="@style/TextAppearance.CampoFresco.MonoMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/cupon_ayuda" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etCodigoCupon"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_search_box"
+                        android:fontFamily="@font/font_mono"
+                        android:hint="@string/hint_cupon"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapCharacters"
+                        android:maxLength="20"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/cf_text_primary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAplicarCupon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:backgroundTint="@color/cf_accent_orange"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/btn_aplicar_cupon"
+                        android:textSize="12sp"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvEstadoCupon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Horario de retiro -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/cf_surface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
+                android:background="@drawable/bg_card_editorial"
+                android:orientation="vertical"
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginEnd="6dp"
-                            android:contentDescription="@string/label_ubicacion_retiro"
-                            android:src="@drawable/ic_pin_gps" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/label_ubicacion_retiro"
-                            android:textColor="@color/cf_green_dark"
-                            android:textSize="14sp" />
-                    </LinearLayout>
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/label_horario_retiro"
+                        android:src="@drawable/ic_clock" />
 
                     <TextView
-                        android:id="@+id/tvDireccionRetiro"
-                        android:layout_width="match_parent"
+                        style="@style/TextAppearance.CampoFresco.SectionTitle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/cf_text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvCoordenadasRetiro"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/cf_text_secondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAbrirMapaRetiro"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/btn_seleccionar_mapa"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_pin_gps"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp" />
+                        android:text="@string/label_horario_retiro"
+                        android:textSize="15sp" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+
+                <Spinner
+                    android:id="@+id/spHorarioRetiro"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <!-- Punto de retiro GPS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_editorial"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/label_ubicacion_retiro"
+                        android:src="@drawable/ic_pin_gps" />
+
+                    <TextView
+                        style="@style/TextAppearance.CampoFresco.SectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_ubicacion_retiro"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvDireccionRetiro"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/cf_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvCoordenadasRetiro"
+                    style="@style/TextAppearance.CampoFresco.MonoMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAbrirMapaRetiro"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/btn_seleccionar_mapa"
+                    app:cornerRadius="8dp"
+                    app:icon="@drawable/ic_pin_gps"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp" />
+            </LinearLayout>
 
             <!-- Notas adicionales -->
             <com.google.android.material.textfield.TextInputLayout
@@ -184,15 +246,87 @@
                     android:maxLength="180" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:id="@+id/tvTotalFinalPedido"
+            <!-- Resumen tipo boleta -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="end"
-                android:textColor="@color/cf_green_dark"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_boleta_ticket"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/TextAppearance.CampoFresco.MonoMeta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/resumen_boleta_titulo"
+                    android:textColor="@color/cf_green_dark"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_subtotal_boleta"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvBoletaSubtotal"
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/cf_text_primary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llFilaDescuentoCupon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvLabelDescuentoCupon"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_descuento_cupon"
+                        android:textColor="@color/cf_accent_orange"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvBoletaDescuento"
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/cf_accent_orange"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="8dp"
+                    android:background="@color/cf_divider" />
+
+                <TextView
+                    android:id="@+id/tvTotalFinalPedido"
+                    style="@style/TextAppearance.CampoFresco.Price"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="19sp" />
+            </LinearLayout>
 
             <ProgressBar
                 android:id="@+id/pbProcesandoPedido"
@@ -207,9 +341,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
+                android:backgroundTint="@color/cf_green_dark"
                 android:text="@string/btn_confirmar_pedido"
                 android:textSize="15sp"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="10dp" />
 
         </LinearLayout>
     </ScrollView>

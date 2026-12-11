@@ -1,82 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/cf_surface"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="2dp">
+    android:layout_marginBottom="14dp"
+    android:background="@drawable/bg_boleta_ticket"
+    android:orientation="vertical"
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="14dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvHistorialNumero"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/cf_green_dark"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvHistorialEstado"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/tvHistorialFecha"
-            android:layout_width="match_parent"
+            android:id="@+id/tvHistorialNumero"
+            style="@style/TextAppearance.CampoFresco.SectionTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/cf_text_secondary"
-            android:textSize="12sp" />
+            android:layout_weight="1"
+            android:textSize="17sp" />
 
         <TextView
-            android:id="@+id/tvHistorialUbicacion"
-            android:layout_width="match_parent"
+            android:id="@+id/tvHistorialEstado"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/cf_text_primary"
-            android:textSize="12sp" />
+            android:fontFamily="@font/font_mono"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="3dp"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Línea visual de progreso en 3 etapas -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
 
         <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="8dp"
+            android:id="@+id/stepBarra1"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@color/cf_green_dark" />
+
+        <View
+            android:id="@+id/stepBarra2"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
             android:background="@color/cf_divider" />
 
+        <View
+            android:id="@+id/stepBarra3"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="1"
+            android:background="@color/cf_divider" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:orientation="horizontal">
+
         <TextView
-            android:id="@+id/tvHistorialItems"
-            android:layout_width="match_parent"
+            style="@style/TextAppearance.CampoFresco.MonoMeta"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="@color/cf_text_primary"
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:text="@string/etapa_recibido"
+            android:textSize="10sp" />
+
+        <TextView
+            style="@style/TextAppearance.CampoFresco.MonoMeta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/etapa_preparacion"
+            android:textSize="10sp" />
+
+        <TextView
+            style="@style/TextAppearance.CampoFresco.MonoMeta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="@string/etapa_listo"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvHistorialFecha"
+        style="@style/TextAppearance.CampoFresco.MonoMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/tvHistorialUbicacion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textColor="@color/cf_text_primary"
+        android:textSize="12sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="8dp"
+        android:background="@color/cf_divider" />
+
+    <TextView
+        android:id="@+id/tvHistorialItems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/font_mono"
+        android:textColor="@color/cf_text_primary"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRepetirPedido"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/btn_repetir_pedido"
+            android:textSize="12sp"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_repeat"
+            app:iconPadding="6dp"
+            app:iconSize="15dp" />
 
         <TextView
             android:id="@+id/tvHistorialTotal"
-            android:layout_width="match_parent"
+            style="@style/TextAppearance.CampoFresco.Price"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="end"
-            android:textColor="@color/cf_green_dark"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
+            android:layout_weight="1"
+            android:gravity="end" />
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+
+</LinearLayout>

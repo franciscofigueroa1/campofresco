@@ -57,6 +57,7 @@ public class MapaRetiroActivity extends AppCompatActivity {
 
     private TextView tvEstadoGps;
     private TextView tvCoordenadas;
+    private TextView tvTiempoEstimado;
     private TextInputEditText etReferencia;
 
     private FusedLocationProviderClient fusedLocationClient;
@@ -99,6 +100,7 @@ public class MapaRetiroActivity extends AppCompatActivity {
         mapView = findViewById(R.id.mapViewRetiro);
         tvEstadoGps = findViewById(R.id.tvMapaEstadoGps);
         tvCoordenadas = findViewById(R.id.tvMapaCoordenadas);
+        tvTiempoEstimado = findViewById(R.id.tvMapaTiempoEstimado);
         etReferencia = findViewById(R.id.etReferenciaRetiro);
 
         double latIntent = getIntent().getDoubleExtra(EXTRA_LATITUD, PedidoActivity.LAT_LOCAL_DEFAULT);
@@ -157,6 +159,7 @@ public class MapaRetiroActivity extends AppCompatActivity {
         marcadorLocal = new Marker(mapView);
         marcadorLocal.setPosition(puntoLocal);
         marcadorLocal.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marcadorLocal.setIcon(ContextCompat.getDrawable(this, R.drawable.ic_pin_store));
         marcadorLocal.setTitle("Verdulería Campo Fresco (Local Central)");
         marcadorLocal.setSnippet("Retiro directo en tienda");
         mapView.getOverlays().add(marcadorLocal);
@@ -164,6 +167,7 @@ public class MapaRetiroActivity extends AppCompatActivity {
         marcadorRetiro = new Marker(mapView);
         marcadorRetiro.setPosition(puntoInicial);
         marcadorRetiro.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marcadorRetiro.setIcon(ContextCompat.getDrawable(this, R.drawable.ic_pin_client));
         marcadorRetiro.setTitle("Punto de retiro seleccionado");
         mapView.getOverlays().add(marcadorRetiro);
 
@@ -307,6 +311,7 @@ public class MapaRetiroActivity extends AppCompatActivity {
                 "GPS: " + UbicacionUtils.formatearCoordenadas(lat, lng)
                         + " | " + UbicacionUtils.formatearDistancia(distanciaKm)
         );
+        tvTiempoEstimado.setText(UbicacionUtils.estimarTiempoTraslado(distanciaKm));
 
         if (nuevaReferencia != null) {
             etReferencia.setText(nuevaReferencia);
