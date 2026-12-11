@@ -81,9 +81,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/cf_text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:textSize="23sp" />
 
             <TextView
                 android:id="@+id/tvDetalleDescripcion"
@@ -109,7 +109,7 @@
 
                     <TableRow android:paddingVertical="4dp">
                         <TextView
-                            android:text="Unidad de venta:"
+                            android:text="@string/label_unidad_venta"
                             android:textColor="@color/cf_text_secondary"
                             android:textSize="13sp" />
                         <TextView
@@ -122,7 +122,7 @@
 
                     <TableRow android:paddingVertical="4dp">
                         <TextView
-                            android:text="Precio normal:"
+                            android:text="@string/label_precio_normal"
                             android:textColor="@color/cf_text_secondary"
                             android:textSize="13sp" />
                         <TextView
@@ -134,7 +134,7 @@
 
                     <TableRow android:paddingVertical="4dp">
                         <TextView
-                            android:text="Precio vigente:"
+                            android:text="@string/label_precio_vigente"
                             android:textColor="@color/cf_text_secondary"
                             android:textSize="13sp" />
                         <TextView
@@ -147,7 +147,7 @@
 
                     <TableRow android:paddingVertical="4dp">
                         <TextView
-                            android:text="Stock disponible:"
+                            android:text="@string/label_stock_disponible"
                             android:textColor="@color/cf_text_secondary"
                             android:textSize="13sp" />
                         <TextView
@@ -171,10 +171,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Cantidad:"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/label_cantidad"
                     android:textColor="@color/cf_text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnMenos"
@@ -184,7 +184,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:text="-"
+                    android:text="@string/simbolo_menos"
                     android:textSize="20sp"
                     app:cornerRadius="10dp" />
 
@@ -193,7 +193,7 @@
                     android:layout_width="52dp"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="1"
+                    android:text="@string/cantidad_uno"
                     android:textColor="@color/cf_text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -206,7 +206,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:text="+"
+                    android:text="@string/simbolo_mas"
                     android:textSize="20sp"
                     app:cornerRadius="10dp" />
             </LinearLayout>
@@ -216,10 +216,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="end"
                 android:textColor="@color/cf_green_dark"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="18sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmarAgregar"
@@ -228,7 +228,10 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/btn_agregar_al_pedido"
                 android:textSize="15sp"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_cart"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
 
         </LinearLayout>
     </ScrollView>

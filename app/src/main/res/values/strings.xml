@@ -24,13 +24,42 @@
     <string name="btn_rellenar">Rellenar</string>
 
     <string name="hint_buscar_producto">Buscar fruta o verdura...</string>
-    <string name="btn_ver_ofertas">Ver ofertas</string>
+    <string name="btn_ver_ofertas">Ofertas</string>
     <string name="btn_mis_pedidos">Mis pedidos</string>
     <string name="titulo_tabla_ofertas">Ofertas destacadas de hoy</string>
     <string name="titulo_catalogo">Catálogo de productos</string>
     <string name="sin_productos_filtro">No hay productos que coincidan con tu búsqueda.</string>
-    <string name="btn_agregar">+ Agregar</string>
+    <string name="btn_agregar">Agregar</string>
     <string name="sin_stock">Agotado</string>
-    <string name="btn_ir_al_pedido">Ir al pedido</string>
+    <string name="btn_ir_al_pedido">Ver pedido</string>
     <string name="btn_agregar_al_pedido">Agregar al pedido</string>
+    <string name="btn_quitar">Quitar</string>
+
+    <string name="carrito_vacio_cantidad">0 productos en tu pedido</string>
+    <string name="carrito_total_cero">Total: $0</string>
+    <string name="label_unidad_venta">Unidad de venta:</string>
+    <string name="label_precio_normal">Precio normal:</string>
+    <string name="label_precio_vigente">Precio vigente:</string>
+    <string name="label_stock_disponible">Stock disponible:</string>
+    <string name="label_cantidad">Cantidad:</string>
+    <string name="simbolo_menos">-</string>
+    <string name="simbolo_mas">+</string>
+    <string name="cantidad_uno">1</string>
+    <string name="badge_oferta_placeholder">-20%</string>
+
+    <string name="sensor_titulo">Sensor acelerómetro (agita para refrescar ofertas)</string>
+    <string name="sensor_iniciando">Inicializando lectura de acelerómetro...</string>
+    <string name="sensor_no_disponible">Acelerómetro no disponible en este dispositivo (modo seguro activo).</string>
+
+    <string name="titulo_tu_pedido">Tu Pedido</string>
+    <string name="titulo_productos_pedido">Productos seleccionados</string>
+    <string name="pedido_vacio_msg">Tu pedido está vacío. Vuelve al catálogo para agregar productos.</string>
+    <string name="label_horario_retiro">Horario de retiro</string>
+    <string name="label_ubicacion_retiro">Punto de retiro (GPS)</string>
+    <string name="btn_seleccionar_mapa">Seleccionar punto en mapa GPS</string>
+    <string name="hint_notas_pedido">Notas opcionales (ej. palta madura para hoy)</string>
+    <string name="btn_confirmar_pedido">Confirmar pedido</string>
+
+    <string name="titulo_mis_pedidos">Mis Pedidos</string>
+    <string name="historial_vacio_msg">Aún no has realizado pedidos en Campo Fresco.</string>
 </resources>

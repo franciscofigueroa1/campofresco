@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,12 +13,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 
 import cl.francisco.campofresco.R;
+import cl.francisco.campofresco.data.CarritoManager;
 import cl.francisco.campofresco.data.ProductoDao;
 import cl.francisco.campofresco.model.Producto;
 
 /**
  * Pantalla de detalle de un producto.
- * Recibe el ID por Intent, muestra ficha técnica e imagen, y devuelve la cantidad seleccionada.
+ * Recibe el ID por Intent, valida el stock real restante descontando el carrito
+ * y devuelve la cantidad seleccionada a la pantalla principal.
  */
 public class DetalleProductoActivity extends AppCompatActivity {
 
@@ -27,6 +28,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
     public static final String EXTRA_CANTIDAD = "extra_cantidad";
 
     private Producto producto;
+    private int maxAgregable = 0;
     private int cantidad = 1;
 
     private TextView tvCantidad;
@@ -48,13 +50,16 @@ public class DetalleProductoActivity extends AppCompatActivity {
             return;
         }
 
-        // Configurar módulo reutilizable de barra superior
+        int yaEnCarrito = CarritoManager.obtenerInstancia().obtenerCantidadProducto(producto.getId());
+        maxAgregable = Math.max(0, producto.getStock() - yaEnCarrito);
+
         TextView tvBarraTitulo = findViewById(R.id.tvBarraTitulo);
         TextView tvBarraSubtitulo = findViewById(R.id.tvBarraSubtitulo);
         MaterialButton btnBarraAccion = findViewById(R.id.btnBarraAccion);
         tvBarraTitulo.setText(producto.getNombre());
         tvBarraSubtitulo.setText("Detalle del producto");
         btnBarraAccion.setText(R.string.btn_volver);
+        btnBarraAccion.setIconResource(R.drawable.ic_back);
         btnBarraAccion.setOnClickListener(v -> finish());
 
         ImageView ivImagen = findViewById(R.id.ivDetalleImagen);
@@ -69,8 +74,8 @@ public class DetalleProductoActivity extends AppCompatActivity {
         tvCantidad = findViewById(R.id.tvCantidadSeleccionada);
         tvSubtotal = findViewById(R.id.tvDetalleSubtotal);
 
-        Button btnMenos = findViewById(R.id.btnMenos);
-        Button btnMas = findViewById(R.id.btnMas);
+        MaterialButton btnMenos = findViewById(R.id.btnMenos);
+        MaterialButton btnMas = findViewById(R.id.btnMas);
         MaterialButton btnConfirmar = findViewById(R.id.btnConfirmarAgregar);
 
         ivImagen.setImageResource(FormatoUtils.resolverImagenProducto(this, producto.getImagenRes()));
@@ -80,12 +85,25 @@ public class DetalleProductoActivity extends AppCompatActivity {
         tvUnidad.setText(producto.getUnidad());
         tvPrecioNormal.setText(FormatoUtils.formatearClp(producto.getPrecioNormal()));
         tvPrecioVigente.setText(FormatoUtils.formatearClp(producto.getPrecioVigente()));
-        tvStock.setText(producto.getStock() + " " + producto.getUnidad());
+
+        String textoStock = producto.getStock() + " " + producto.getUnidad();
+        if (yaEnCarrito > 0) {
+            textoStock += " (" + yaEnCarrito + " en tu pedido)";
+        }
+        tvStock.setText(textoStock);
 
         if (producto.isEnOferta() && producto.getPorcentajeDescuento() > 0) {
             tvOferta.setVisibility(View.VISIBLE);
             tvOferta.setText("OFERTA -" + producto.getPorcentajeDescuento() + "%");
             tvPrecioNormal.setPaintFlags(tvPrecioNormal.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        }
+
+        if (maxAgregable <= 0) {
+            cantidad = 0;
+            btnMenos.setEnabled(false);
+            btnMas.setEnabled(false);
+            btnConfirmar.setEnabled(false);
+            btnConfirmar.setText(producto.getStock() <= 0 ? R.string.sin_stock : R.string.btn_agregar_al_pedido);
         }
 
         actualizarSubtotal();
@@ -98,20 +116,18 @@ public class DetalleProductoActivity extends AppCompatActivity {
         });
 
         btnMas.setOnClickListener(v -> {
-            if (cantidad < producto.getStock()) {
+            if (cantidad < maxAgregable) {
                 cantidad++;
                 actualizarSubtotal();
             } else {
-                Toast.makeText(this, "Stock máximo alcanzado", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Stock disponible alcanzado", Toast.LENGTH_SHORT).show();
             }
         });
 
-        if (producto.getStock() <= 0) {
-            btnConfirmar.setEnabled(false);
-            btnConfirmar.setText(R.string.sin_stock);
-        }
-
         btnConfirmar.setOnClickListener(v -> {
+            if (cantidad <= 0) {
+                return;
+            }
             Intent resultado = new Intent();
             resultado.putExtra(EXTRA_PRODUCTO_ID, producto.getId());
             resultado.putExtra(EXTRA_CANTIDAD, cantidad);

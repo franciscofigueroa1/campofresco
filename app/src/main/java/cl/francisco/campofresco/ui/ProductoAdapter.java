@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cl.francisco.campofresco.R;
+import cl.francisco.campofresco.data.CarritoManager;
 import cl.francisco.campofresco.model.Producto;
 
 /**
@@ -59,6 +60,14 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         holder.tvNombre.setText(p.getNombre());
         holder.tvDescripcion.setText(p.getDescripcion());
 
+        int enCarrito = CarritoManager.obtenerInstancia().obtenerCantidadProducto(p.getId());
+        if (enCarrito > 0) {
+            holder.tvBadgeEnCarrito.setVisibility(View.VISIBLE);
+            holder.tvBadgeEnCarrito.setText(enCarrito + " en pedido");
+        } else {
+            holder.tvBadgeEnCarrito.setVisibility(View.GONE);
+        }
+
         int imgRes = FormatoUtils.resolverImagenProducto(holder.itemView.getContext(), p.getImagenRes());
         holder.ivImagen.setImageResource(imgRes);
 
@@ -92,6 +101,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
     static class ProductoViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivImagen;
         final TextView tvBadgeOferta;
+        final TextView tvBadgeEnCarrito;
         final TextView tvCategoria;
         final TextView tvStock;
         final TextView tvNombre;
@@ -104,6 +114,7 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
             super(itemView);
             ivImagen = itemView.findViewById(R.id.ivProductoImagen);
             tvBadgeOferta = itemView.findViewById(R.id.tvBadgeOferta);
+            tvBadgeEnCarrito = itemView.findViewById(R.id.tvBadgeEnCarrito);
             tvCategoria = itemView.findViewById(R.id.tvProductoCategoria);
             tvStock = itemView.findViewById(R.id.tvProductoStock);
             tvNombre = itemView.findViewById(R.id.tvProductoNombre);

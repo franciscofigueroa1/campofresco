@@ -41,7 +41,14 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp">
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@string/hint_buscar_producto"
+                    android:src="@drawable/ic_search" />
 
                 <EditText
                     android:id="@+id/etBuscarProducto"
@@ -51,6 +58,7 @@
                     android:background="@android:color/transparent"
                     android:hint="@string/hint_buscar_producto"
                     android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
                     android:textColor="@color/cf_text_primary"
@@ -60,10 +68,10 @@
                     android:id="@+id/spCategoria"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
-                    android:minWidth="120dp" />
+                    android:minWidth="116dp" />
             </LinearLayout>
 
-            <!-- Accesos rápidos -->
+            <!-- Accesos rápidos con iconos vectoriales -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -74,21 +82,83 @@
                     android:id="@+id/btnSoloOfertas"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:text="@string/btn_ver_ofertas"
-                    android:textSize="12sp" />
+                    android:textSize="13sp"
+                    app:cornerRadius="10dp"
+                    app:icon="@drawable/ic_tag_offer"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHistorialPedidos"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:text="@string/btn_mis_pedidos"
-                    android:textSize="12sp" />
+                    android:textSize="13sp"
+                    app:cornerRadius="10dp"
+                    app:icon="@drawable/ic_receipt"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
             </LinearLayout>
+
+            <!-- Módulo de sensor acelerómetro -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardSensorAcelerometro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:cardBackgroundColor="@color/cf_green_light"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="9dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="10dp"
+                        android:contentDescription="@string/sensor_titulo"
+                        android:src="@drawable/ic_sensor" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvSensorTitulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/sensor_titulo"
+                            android:textColor="@color/cf_green_dark"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvSensorEstado"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/sensor_iniciando"
+                            android:textColor="@color/cf_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
             <!-- Tabla resumen de ofertas del día (TableLayout) -->
             <androidx.cardview.widget.CardView
@@ -106,13 +176,27 @@
                     android:orientation="vertical"
                     android:padding="12dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/titulo_tabla_ofertas"
-                        android:textColor="@color/cf_accent_orange"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="@string/titulo_tabla_ofertas"
+                            android:src="@drawable/ic_tag_offer" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/titulo_tabla_ofertas"
+                            android:textColor="@color/cf_accent_orange"
+                            android:textSize="14sp" />
+                    </LinearLayout>
 
                     <TableLayout
                         android:id="@+id/tablaOfertas"
@@ -127,19 +211,17 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
+                    style="@style/TextAppearance.CampoFresco.SectionTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/titulo_catalogo"
-                    android:textColor="@color/cf_green_dark"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:text="@string/titulo_catalogo" />
 
                 <TextView
                     android:id="@+id/tvContadorResultados"

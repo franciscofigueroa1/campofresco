@@ -28,6 +28,19 @@
             android:name=".ui.DetalleProductoActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.PedidoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden" />
+
+        <activity
+            android:name=".ui.HistorialPedidosActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".service.PedidoProcesoService"
+            android:exported="false" />
+
     </application>
 
 </manifest>

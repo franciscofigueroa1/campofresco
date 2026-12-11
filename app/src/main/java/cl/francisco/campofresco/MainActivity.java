@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -33,9 +34,12 @@ import cl.francisco.campofresco.data.CarritoManager;
 import cl.francisco.campofresco.data.ProductoDao;
 import cl.francisco.campofresco.model.Producto;
 import cl.francisco.campofresco.security.SessionManager;
+import cl.francisco.campofresco.sensor.AcelerometroHelper;
 import cl.francisco.campofresco.ui.DetalleProductoActivity;
 import cl.francisco.campofresco.ui.FormatoUtils;
+import cl.francisco.campofresco.ui.HistorialPedidosActivity;
 import cl.francisco.campofresco.ui.LoginActivity;
+import cl.francisco.campofresco.ui.PedidoActivity;
 import cl.francisco.campofresco.ui.ProductoAdapter;
 import cl.francisco.campofresco.ui.UiInsetsHelper;
 
@@ -53,15 +57,18 @@ public class MainActivity extends AppCompatActivity {
     private SessionManager sessionManager;
     private ProductoDao productoDao;
     private CarritoManager carrito;
+    private AcelerometroHelper acelerometroHelper;
 
     private ProductoAdapter productoAdapter;
     private Spinner spCategoria;
     private EditText etBuscar;
     private TableLayout tablaOfertas;
+    private TextView tvSensorEstado;
     private TextView tvContadorResultados;
     private TextView tvSinResultados;
     private TextView tvCarritoCantidad;
     private TextView tvCarritoTotal;
+    private CardView cardResumenCarrito;
 
     private String categoriaActiva = "Todos";
     private String textoBusqueda = "";
@@ -75,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
                     if (p != null) {
                         int agregados = carrito.agregar(p, cantidad);
                         actualizarResumenCarrito();
+                        productoAdapter.notifyDataSetChanged();
                         if (agregados > 0) {
                             Toast.makeText(
                                     this,
@@ -109,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
 
         configurarBarraSuperior();
         inicializarControles();
+        inicializarSensor();
         cargarTablaOfertas();
         recargarCatalogo();
         actualizarResumenCarrito();
@@ -117,11 +126,22 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (acelerometroHelper != null) {
+            acelerometroHelper.iniciar();
+        }
         if (productoDao != null) {
             cargarTablaOfertas();
             recargarCatalogo();
             actualizarResumenCarrito();
         }
+    }
+
+    @Override
+    protected void onPause() {
+        if (acelerometroHelper != null) {
+            acelerometroHelper.detener();
+        }
+        super.onPause();
     }
 
     private void configurarBarraSuperior() {
@@ -148,10 +168,12 @@ public class MainActivity extends AppCompatActivity {
         etBuscar = findViewById(R.id.etBuscarProducto);
         spCategoria = findViewById(R.id.spCategoria);
         tablaOfertas = findViewById(R.id.tablaOfertas);
+        tvSensorEstado = findViewById(R.id.tvSensorEstado);
         tvContadorResultados = findViewById(R.id.tvContadorResultados);
         tvSinResultados = findViewById(R.id.tvSinResultados);
         tvCarritoCantidad = findViewById(R.id.tvCarritoResumenCantidad);
         tvCarritoTotal = findViewById(R.id.tvCarritoResumenTotal);
+        cardResumenCarrito = findViewById(R.id.cardResumenCarrito);
 
         RecyclerView rvProductos = findViewById(R.id.rvProductos);
         rvProductos.setLayoutManager(new LinearLayoutManager(this));
@@ -167,6 +189,7 @@ public class MainActivity extends AppCompatActivity {
             public void onAgregarRapido(Producto producto) {
                 int agregados = carrito.agregar(producto, 1);
                 actualizarResumenCarrito();
+                productoAdapter.notifyDataSetChanged();
                 if (agregados > 0) {
                     Toast.makeText(
                             MainActivity.this,
@@ -224,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
 
         MaterialButton btnHistorial = findViewById(R.id.btnHistorialPedidos);
         btnHistorial.setOnClickListener(v ->
-                Toast.makeText(this, "Historial disponible tras completar módulo de pedidos", Toast.LENGTH_SHORT).show()
+                startActivity(new Intent(this, HistorialPedidosActivity.class))
         );
 
         MaterialButton btnVerPedido = findViewById(R.id.btnVerPedido);
@@ -232,13 +255,38 @@ public class MainActivity extends AppCompatActivity {
             if (carrito.estaVacio()) {
                 Toast.makeText(this, "Agrega al menos un producto para armar tu pedido", Toast.LENGTH_SHORT).show();
             } else {
+                startActivity(new Intent(this, PedidoActivity.class));
+            }
+        });
+    }
+
+    private void inicializarSensor() {
+        acelerometroHelper = new AcelerometroHelper(this, new AcelerometroHelper.OnAcelerometroListener() {
+            @Override
+            public void onLectura(float x, float y, float z, float fuerzaG) {
+                tvSensorEstado.setText(String.format(
+                        Locale.US,
+                        "Activo | X: %.1f  Y: %.1f  Z: %.1f  (%.2f G) | Agita para ver ofertas",
+                        x, y, z, fuerzaG
+                ));
+            }
+
+            @Override
+            public void onAgitacionDetectada() {
+                spCategoria.setSelection(1);
+                cargarTablaOfertas();
+                recargarCatalogo();
                 Toast.makeText(
-                        this,
-                        "Pedido con " + carrito.obtenerCantidadTotal() + " ítems (" + FormatoUtils.formatearClp(carrito.obtenerMontoTotal()) + ")",
+                        MainActivity.this,
+                        "Agitación detectada: ofertas de Campo Fresco actualizadas",
                         Toast.LENGTH_SHORT
                 ).show();
             }
         });
+
+        if (!acelerometroHelper.estaDisponible()) {
+            tvSensorEstado.setText(R.string.sensor_no_disponible);
+        }
     }
 
     private void cargarTablaOfertas() {
@@ -258,7 +306,10 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < limite; i++) {
             Producto p = ofertas.get(i);
             TableRow fila = new TableRow(this);
-            fila.setPadding(8, 6, 8, 6);
+            fila.setPadding(8, 7, 8, 7);
+            if (i % 2 == 1) {
+                fila.setBackgroundColor(ContextCompat.getColor(this, R.color.cf_green_row_alt));
+            }
             fila.setOnClickListener(v -> {
                 Intent intent = new Intent(this, DetalleProductoActivity.class);
                 intent.putExtra(DetalleProductoActivity.EXTRA_PRODUCTO_ID, p.getId());
@@ -307,6 +358,8 @@ public class MainActivity extends AppCompatActivity {
         String etiqueta = cantidad == 1 ? "1 producto en tu pedido" : cantidad + " productos en tu pedido";
         tvCarritoCantidad.setText(etiqueta);
         tvCarritoTotal.setText("Total: " + FormatoUtils.formatearClp(total));
+        int bgColor = cantidad > 0 ? R.color.cf_green_dark : R.color.cf_cart_empty;
+        cardResumenCarrito.setCardBackgroundColor(ContextCompat.getColor(this, bgColor));
     }
 
     private void volverALogin() {

@@ -1,0 +1,240 @@
+package cl.francisco.campofresco.ui;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ProgressBar;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+import cl.francisco.campofresco.R;
+import cl.francisco.campofresco.data.CarritoManager;
+import cl.francisco.campofresco.data.ProductoDao;
+import cl.francisco.campofresco.model.ItemPedido;
+import cl.francisco.campofresco.model.Pedido;
+import cl.francisco.campofresco.model.Producto;
+import cl.francisco.campofresco.security.SeguridadUtils;
+import cl.francisco.campofresco.security.SessionManager;
+import cl.francisco.campofresco.service.PedidoExecutor;
+import cl.francisco.campofresco.service.PedidoProcesoService;
+
+/**
+ * Pantalla de confirmación de pedido.
+ * Permite ajustar cantidades, elegir horario de retiro, fijar coordenadas GPS y
+ * guardar la orden de forma asíncrona en SQLite iniciando el servicio de seguimiento.
+ */
+public class PedidoActivity extends AppCompatActivity {
+
+    public static final double LAT_LOCAL_DEFAULT = -36.8270;
+    public static final double LNG_LOCAL_DEFAULT = -73.0503;
+    public static final String DIRECCION_LOCAL_DEFAULT = "Local Verdulería Campo Fresco, Centro Concepción";
+
+    private static final String[] HORARIOS_RETIRO = {
+            "Hoy 12:00 - 14:00",
+            "Hoy 14:00 - 17:00",
+            "Hoy 17:00 - 19:30",
+            "Mañana 09:00 - 12:00"
+    };
+
+    private CarritoManager carrito;
+    private ProductoDao productoDao;
+    private SessionManager sessionManager;
+    private CarritoAdapter adapter;
+
+    private TextView tvPedidoVacio;
+    private TextView tvDireccionRetiro;
+    private TextView tvCoordenadasRetiro;
+    private TextView tvTotalFinal;
+    private Spinner spHorarioRetiro;
+    private TextInputEditText etNotas;
+    private ProgressBar pbProcesando;
+    private MaterialButton btnConfirmar;
+
+    private double latitudSeleccionada = LAT_LOCAL_DEFAULT;
+    private double longitudSeleccionada = LNG_LOCAL_DEFAULT;
+    private String direccionSeleccionada = DIRECCION_LOCAL_DEFAULT;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_pedido);
+        UiInsetsHelper.aplicarInsets(findViewById(android.R.id.content));
+
+        carrito = CarritoManager.obtenerInstancia();
+        productoDao = new ProductoDao(this);
+        sessionManager = new SessionManager(this);
+
+        TextView tvBarraTitulo = findViewById(R.id.tvBarraTitulo);
+        TextView tvBarraSubtitulo = findViewById(R.id.tvBarraSubtitulo);
+        MaterialButton btnBarraAccion = findViewById(R.id.btnBarraAccion);
+        tvBarraTitulo.setText(R.string.titulo_tu_pedido);
+        tvBarraSubtitulo.setText("Revisa tus productos y punto de retiro");
+        btnBarraAccion.setText(R.string.btn_volver);
+        btnBarraAccion.setIconResource(R.drawable.ic_back);
+        btnBarraAccion.setOnClickListener(v -> finish());
+
+        tvPedidoVacio = findViewById(R.id.tvPedidoVacio);
+        tvDireccionRetiro = findViewById(R.id.tvDireccionRetiro);
+        tvCoordenadasRetiro = findViewById(R.id.tvCoordenadasRetiro);
+        tvTotalFinal = findViewById(R.id.tvTotalFinalPedido);
+        spHorarioRetiro = findViewById(R.id.spHorarioRetiro);
+        etNotas = findViewById(R.id.etNotasPedido);
+        pbProcesando = findViewById(R.id.pbProcesandoPedido);
+        btnConfirmar = findViewById(R.id.btnConfirmarPedido);
+
+        ArrayAdapter<String> horarioAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                HORARIOS_RETIRO
+        );
+        horarioAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spHorarioRetiro.setAdapter(horarioAdapter);
+
+        RecyclerView rvItems = findViewById(R.id.rvItemsPedido);
+        rvItems.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new CarritoAdapter(new CarritoAdapter.OnCarritoAccionListener() {
+            @Override
+            public void onCambiarCantidad(ItemPedido item, int nuevaCantidad) {
+                if (nuevaCantidad > 0) {
+                    Producto p = productoDao.obtenerPorId(item.getProductoId());
+                    if (p != null && nuevaCantidad > p.getStock()) {
+                        Toast.makeText(PedidoActivity.this, "Stock máximo: " + p.getStock(), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                }
+                carrito.actualizarCantidad(item.getProductoId(), nuevaCantidad);
+                refrescarVista();
+            }
+
+            @Override
+            public void onEliminar(ItemPedido item) {
+                carrito.eliminar(item.getProductoId());
+                refrescarVista();
+            }
+        });
+        rvItems.setAdapter(adapter);
+
+        MaterialButton btnAbrirMapa = findViewById(R.id.btnAbrirMapaRetiro);
+        btnAbrirMapa.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "Módulo de mapa GPS interactivo se conecta en la siguiente fase",
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
+
+        btnConfirmar.setOnClickListener(v -> confirmarPedido());
+
+        actualizarTextoUbicacion();
+        refrescarVista();
+    }
+
+    protected void actualizarUbicacionRetiro(double lat, double lng, String direccion) {
+        this.latitudSeleccionada = lat;
+        this.longitudSeleccionada = lng;
+        this.direccionSeleccionada = SeguridadUtils.sanitizarTexto(direccion, 140);
+        if (this.direccionSeleccionada.isEmpty()) {
+            this.direccionSeleccionada = DIRECCION_LOCAL_DEFAULT;
+        }
+        actualizarTextoUbicacion();
+    }
+
+    private void actualizarTextoUbicacion() {
+        tvDireccionRetiro.setText(direccionSeleccionada);
+        tvCoordenadasRetiro.setText(String.format(
+                Locale.US,
+                "Coordenadas GPS: %.5f, %.5f",
+                latitudSeleccionada,
+                longitudSeleccionada
+        ));
+    }
+
+    private void refrescarVista() {
+        List<ItemPedido> items = carrito.obtenerItems();
+        adapter.actualizar(items);
+        boolean vacio = items.isEmpty();
+        tvPedidoVacio.setVisibility(vacio ? View.VISIBLE : View.GONE);
+        btnConfirmar.setEnabled(!vacio);
+        tvTotalFinal.setText("Total a pagar: " + FormatoUtils.formatearClp(carrito.obtenerMontoTotal()));
+    }
+
+    private void confirmarPedido() {
+        if (carrito.estaVacio()) {
+            Toast.makeText(this, "Agrega al menos un producto", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        long usuarioId = sessionManager.obtenerUsuarioId();
+        if (usuarioId <= 0L) {
+            Toast.makeText(this, "Sesión expirada. Vuelve a iniciar sesión.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        String horario = String.valueOf(spHorarioRetiro.getSelectedItem());
+        String notas = etNotas.getText() == null ? "" : SeguridadUtils.sanitizarTexto(etNotas.getText().toString(), 180);
+        String fecha = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
+
+        Pedido nuevoPedido = new Pedido(
+                0L,
+                usuarioId,
+                fecha,
+                horario,
+                carrito.obtenerMontoTotal(),
+                "Recibido",
+                latitudSeleccionada,
+                longitudSeleccionada,
+                direccionSeleccionada,
+                notas
+        );
+
+        btnConfirmar.setEnabled(false);
+        pbProcesando.setVisibility(View.VISIBLE);
+
+        PedidoExecutor.guardarPedido(this, nuevoPedido, carrito.obtenerItems(), pedidoId -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            pbProcesando.setVisibility(View.GONE);
+
+            if (pedidoId == -2L) {
+                btnConfirmar.setEnabled(true);
+                Toast.makeText(this, "Uno de los productos no tiene stock suficiente.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (pedidoId <= 0L) {
+                btnConfirmar.setEnabled(true);
+                Toast.makeText(this, "Error al guardar el pedido en SQLite.", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            carrito.vaciar();
+
+            // Iniciar servicio local en segundo plano para avanzar el estado del pedido
+            Intent serviceIntent = new Intent(this, PedidoProcesoService.class);
+            serviceIntent.putExtra(PedidoProcesoService.EXTRA_PEDIDO_ID, pedidoId);
+            startService(serviceIntent);
+
+            Toast.makeText(this, "Pedido #" + pedidoId + " registrado correctamente", Toast.LENGTH_SHORT).show();
+
+            Intent historial = new Intent(this, HistorialPedidosActivity.class);
+            historial.putExtra(HistorialPedidosActivity.EXTRA_PEDIDO_RECIENTE, pedidoId);
+            startActivity(historial);
+            finish();
+        });
+    }
+}

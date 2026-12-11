@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cf_green_dark">#1B5E20</color>
-    <color name="cf_green_primary">#2E7D32</color>
-    <color name="cf_green_light">#E8F5E9</color>
-    <color name="cf_accent_orange">#EF6C00</color>
-    <color name="cf_accent_orange_bg">#FFF3E0</color>
+    <color name="cf_green_dark">#184E24</color>
+    <color name="cf_green_primary">#256D34</color>
+    <color name="cf_green_light">#E6F3E8</color>
+    <color name="cf_green_row_alt">#F6FAF6</color>
+    <color name="cf_accent_orange">#D95D00</color>
+    <color name="cf_accent_orange_bg">#FFF2E6</color>
     <color name="cf_surface">#FFFFFF</color>
-    <color name="cf_background">#F4F7F3</color>
-    <color name="cf_text_primary">#1C261E</color>
-    <color name="cf_text_secondary">#546357</color>
+    <color name="cf_background">#F3F6F2</color>
+    <color name="cf_text_primary">#18221A</color>
+    <color name="cf_text_secondary">#526256</color>
     <color name="cf_divider">#DCE5DD</color>
+    <color name="cf_cart_empty">#455A4B</color>
     <color name="cf_error">#C62828</color>
 </resources>
