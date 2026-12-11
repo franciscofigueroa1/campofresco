@@ -28,16 +28,17 @@
             android:id="@+id/tvBarraTitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/font_display"
             android:text="@string/app_name"
             android:textColor="@color/cf_surface"
-            android:textSize="18sp" />
+            android:textSize="19sp" />
 
         <TextView
             android:id="@+id/tvBarraSubtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/font_body"
             android:maxLines="1"
             android:text="@string/app_subtitle"
             android:textColor="@color/cf_green_light"
@@ -49,6 +50,7 @@
         style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="wrap_content"
         android:layout_height="38dp"
+        android:fontFamily="@font/font_body"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:minWidth="0dp"
@@ -56,6 +58,7 @@
         android:text="@string/btn_salir"
         android:textColor="@color/cf_surface"
         android:textSize="12sp"
+        app:cornerRadius="8dp"
         app:icon="@drawable/ic_logout"
         app:iconPadding="6dp"
         app:iconSize="16dp"

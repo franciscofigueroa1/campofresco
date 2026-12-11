@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardBackgroundColor="@color/cf_cart_empty"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="6dp">
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,6 +33,7 @@
                 android:id="@+id/tvCarritoResumenCantidad"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/font_body"
                 android:text="@string/carrito_vacio_cantidad"
                 android:textColor="@color/cf_green_light"
                 android:textSize="12sp" />
@@ -41,23 +42,25 @@
                 android:id="@+id/tvCarritoResumenTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/font_mono"
                 android:text="@string/carrito_total_cero"
                 android:textColor="@color/cf_surface"
-                android:textSize="17sp" />
+                android:textSize="16sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVerPedido"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="40dp"
             android:backgroundTint="@color/cf_accent_orange"
+            android:fontFamily="@font/font_body"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="@string/btn_ir_al_pedido"
             android:textColor="@color/cf_surface"
             android:textSize="13sp"
-            app:cornerRadius="10dp" />
+            app:cornerRadius="8dp" />
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>

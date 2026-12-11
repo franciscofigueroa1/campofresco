@@ -6,26 +6,48 @@
         <item name="colorOnPrimary">@color/cf_surface</item>
         <item name="colorSecondary">@color/cf_accent_orange</item>
         <item name="colorOnSecondary">@color/cf_surface</item>
+        <item name="colorSurface">@color/cf_surface</item>
+        <item name="colorSurfaceVariant">@color/cf_kraft</item>
+        <item name="colorOutline">@color/cf_border_strong</item>
         <item name="android:colorBackground">@color/cf_background</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/font_body</item>
+        <item name="fontFamily">@font/font_body</item>
+    </style>
+
+    <style name="TextAppearance.CampoFresco.Display" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/font_display</item>
+        <item name="fontFamily">@font/font_display</item>
+        <item name="android:textColor">@color/cf_green_dark</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <style name="TextAppearance.CampoFresco.SectionTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/font_display</item>
+        <item name="fontFamily">@font/font_display</item>
         <item name="android:textColor">@color/cf_green_dark</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="TextAppearance.CampoFresco.ProductTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/font_display</item>
+        <item name="fontFamily">@font/font_display</item>
         <item name="android:textColor">@color/cf_text_primary</item>
         <item name="android:textSize">16sp</item>
     </style>
 
     <style name="TextAppearance.CampoFresco.Price" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/font_mono</item>
+        <item name="fontFamily">@font/font_mono</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/cf_green_dark</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.CampoFresco.MonoMeta" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/font_mono</item>
+        <item name="fontFamily">@font/font_mono</item>
+        <item name="android:textColor">@color/cf_text_secondary</item>
+        <item name="android:textSize">11sp</item>
     </style>
 </resources>
