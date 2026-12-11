@@ -32,16 +32,47 @@
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
-                android:layout_height="240dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                android:layout_height="250dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp">
 
-                <ImageView
-                    android:id="@+id/ivDetalleImagen"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:scaleType="centerCrop" />
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/ivDetalleImagen"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/tvDetalleOferta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_margin="12dp"
+                        android:background="@drawable/bg_badge_oferta"
+                        android:fontFamily="@font/font_mono"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/cf_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <ImageButton
+                        android:id="@+id/btnDetalleFavorito"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_gravity="top|end"
+                        android:layout_margin="10dp"
+                        android:background="@drawable/bg_card_editorial"
+                        android:contentDescription="@string/cd_favorito"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_heart_outline" />
+                </FrameLayout>
             </androidx.cardview.widget.CardView>
 
             <LinearLayout
@@ -59,31 +90,25 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
                     android:textColor="@color/cf_green_dark"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvDetalleOferta"
+                    android:id="@+id/tvDetalleOrigenChip"
+                    style="@style/TextAppearance.CampoFresco.MonoMeta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_badge_oferta"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:textColor="@color/cf_surface"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/cf_text_secondary" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvDetalleNombre"
+                style="@style/TextAppearance.CampoFresco.Display"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/cf_text_primary"
-                android:textSize="23sp" />
+                android:textSize="26sp" />
 
             <TextView
                 android:id="@+id/tvDetalleDescripcion"
@@ -93,72 +118,78 @@
                 android:textColor="@color/cf_text_secondary"
                 android:textSize="14sp" />
 
-            <androidx.cardview.widget.CardView
+            <!-- Ficha estilo etiqueta de mercado -->
+            <TableLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@color/cf_surface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
+                android:background="@drawable/bg_card_editorial"
+                android:padding="14dp"
+                android:stretchColumns="1">
 
-                <TableLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="12dp"
-                    android:stretchColumns="1">
+                <TableRow android:paddingVertical="5dp">
+                    <TextView
+                        android:text="@string/label_origen_producto"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvDetalleOrigen"
+                        android:gravity="end"
+                        android:textColor="@color/cf_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </TableRow>
 
-                    <TableRow android:paddingVertical="4dp">
-                        <TextView
-                            android:text="@string/label_unidad_venta"
-                            android:textColor="@color/cf_text_secondary"
-                            android:textSize="13sp" />
-                        <TextView
-                            android:id="@+id/tvDetalleUnidad"
-                            android:gravity="end"
-                            android:textColor="@color/cf_text_primary"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </TableRow>
+                <TableRow android:paddingVertical="5dp">
+                    <TextView
+                        android:text="@string/label_unidad_venta"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvDetalleUnidad"
+                        android:gravity="end"
+                        android:textColor="@color/cf_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </TableRow>
 
-                    <TableRow android:paddingVertical="4dp">
-                        <TextView
-                            android:text="@string/label_precio_normal"
-                            android:textColor="@color/cf_text_secondary"
-                            android:textSize="13sp" />
-                        <TextView
-                            android:id="@+id/tvDetallePrecioNormal"
-                            android:gravity="end"
-                            android:textColor="@color/cf_text_primary"
-                            android:textSize="13sp" />
-                    </TableRow>
+                <TableRow android:paddingVertical="5dp">
+                    <TextView
+                        android:text="@string/label_precio_normal"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvDetallePrecioNormal"
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:gravity="end"
+                        android:textSize="13sp" />
+                </TableRow>
 
-                    <TableRow android:paddingVertical="4dp">
-                        <TextView
-                            android:text="@string/label_precio_vigente"
-                            android:textColor="@color/cf_text_secondary"
-                            android:textSize="13sp" />
-                        <TextView
-                            android:id="@+id/tvDetallePrecioVigente"
-                            android:gravity="end"
-                            android:textColor="@color/cf_green_dark"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-                    </TableRow>
+                <TableRow android:paddingVertical="5dp">
+                    <TextView
+                        android:text="@string/label_precio_vigente"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvDetallePrecioVigente"
+                        style="@style/TextAppearance.CampoFresco.Price"
+                        android:gravity="end"
+                        android:textSize="16sp" />
+                </TableRow>
 
-                    <TableRow android:paddingVertical="4dp">
-                        <TextView
-                            android:text="@string/label_stock_disponible"
-                            android:textColor="@color/cf_text_secondary"
-                            android:textSize="13sp" />
-                        <TextView
-                            android:id="@+id/tvDetalleStock"
-                            android:gravity="end"
-                            android:textColor="@color/cf_text_primary"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </TableRow>
-                </TableLayout>
-            </androidx.cardview.widget.CardView>
+                <TableRow android:paddingVertical="5dp">
+                    <TextView
+                        android:text="@string/label_stock_disponible"
+                        android:textColor="@color/cf_text_secondary"
+                        android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tvDetalleStock"
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:gravity="end"
+                        android:textColor="@color/cf_text_primary"
+                        android:textSize="13sp" />
+                </TableRow>
+            </TableLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -171,15 +202,16 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/font_display"
                     android:text="@string/label_cantidad"
-                    android:textColor="@color/cf_text_primary"
-                    android:textSize="16sp" />
+                    android:textColor="@color/cf_green_dark"
+                    android:textSize="17sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnMenos"
                     android:layout_width="46dp"
                     android:layout_height="46dp"
+                    android:backgroundTint="@color/cf_green_dark"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
@@ -190,18 +222,18 @@
 
                 <TextView
                     android:id="@+id/tvCantidadSeleccionada"
+                    style="@style/TextAppearance.CampoFresco.Price"
                     android:layout_width="52dp"
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="@string/cantidad_uno"
-                    android:textColor="@color/cf_text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="18sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnMas"
                     android:layout_width="46dp"
                     android:layout_height="46dp"
+                    android:backgroundTint="@color/cf_green_dark"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
@@ -213,22 +245,22 @@
 
             <TextView
                 android:id="@+id/tvDetalleSubtotal"
+                style="@style/TextAppearance.CampoFresco.Price"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="sans-serif-medium"
                 android:gravity="end"
-                android:textColor="@color/cf_green_dark"
-                android:textSize="18sp" />
+                android:textSize="19sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmarAgregar"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
+                android:backgroundTint="@color/cf_green_dark"
                 android:text="@string/btn_agregar_al_pedido"
                 android:textSize="15sp"
-                app:cornerRadius="12dp"
+                app:cornerRadius="10dp"
                 app:icon="@drawable/ic_cart"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp" />

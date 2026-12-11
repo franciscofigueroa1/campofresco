@@ -12,18 +12,19 @@ import java.util.Locale;
 import cl.francisco.campofresco.security.SeguridadUtils;
 
 /**
- * Base de datos SQLite local para la verdulería Campo Fresco.
- * Crea tablas normalizadas con llaves foráneas y carga datos iniciales en la primera ejecución.
+ * Base de datos SQLite local para la verdulería Campo Fresco (esquema v2).
+ * Incluye usuarios, productos con origen agrícola, favoritos por cliente, pedidos y detalles.
  */
 public class CampoFrescoDbHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "campofresco.db";
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     public static final String TABLA_USUARIOS = "usuarios";
     public static final String TABLA_PRODUCTOS = "productos";
     public static final String TABLA_PEDIDOS = "pedidos";
     public static final String TABLA_DETALLE_PEDIDO = "detalle_pedido";
+    public static final String TABLA_FAVORITOS = "favoritos";
 
     private static CampoFrescoDbHelper instancia;
 
@@ -68,7 +69,8 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
                         + "en_oferta INTEGER NOT NULL DEFAULT 0, "
                         + "unidad TEXT NOT NULL, "
                         + "imagen_res TEXT NOT NULL, "
-                        + "stock INTEGER NOT NULL DEFAULT 0"
+                        + "stock INTEGER NOT NULL DEFAULT 0, "
+                        + "origen TEXT NOT NULL DEFAULT 'Producción local'"
                         + ")"
         );
 
@@ -102,22 +104,54 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
                         + ")"
         );
 
+        crearTablaFavoritos(db);
         poblarDatosIniciales(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLA_DETALLE_PEDIDO);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLA_PEDIDOS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLA_PRODUCTOS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLA_USUARIOS);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLA_PRODUCTOS + " ADD COLUMN origen TEXT NOT NULL DEFAULT 'Producción local'");
+            crearTablaFavoritos(db);
+            actualizarOrigenesSeed(db);
+        }
+    }
+
+    private void crearTablaFavoritos(SQLiteDatabase db) {
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS " + TABLA_FAVORITOS + " ("
+                        + "usuario_id INTEGER NOT NULL, "
+                        + "producto_id INTEGER NOT NULL, "
+                        + "PRIMARY KEY(usuario_id, producto_id), "
+                        + "FOREIGN KEY(usuario_id) REFERENCES " + TABLA_USUARIOS + "(id) ON DELETE CASCADE, "
+                        + "FOREIGN KEY(producto_id) REFERENCES " + TABLA_PRODUCTOS + "(id) ON DELETE CASCADE"
+                        + ")"
+        );
+    }
+
+    private void actualizarOrigenesSeed(SQLiteDatabase db) {
+        String[][] origenes = {
+                {"img_palta", "Valle de Quillota"},
+                {"img_tomate", "Limache, Valparaíso"},
+                {"img_lechuga", "Valle del Maule"},
+                {"img_frutilla", "Osorno, Los Lagos"},
+                {"img_manzana", "Curicó, Maule"},
+                {"img_papa", "Isla de Chiloé"},
+                {"img_zanahoria", "Valle de Aconcagua"},
+                {"img_limon", "Pica, Tarapacá"},
+                {"img_zapallo", "Colchagua"},
+                {"img_cebolla", "Melipilla"}
+        };
+        for (String[] par : origenes) {
+            ContentValues cv = new ContentValues();
+            cv.put("origen", par[1]);
+            db.update(TABLA_PRODUCTOS, cv, "imagen_res = ?", new String[]{par[0]});
+        }
     }
 
     private void poblarDatosIniciales(SQLiteDatabase db) {
         String fechaActual = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
 
-        // Cuenta demo precargada con salt aleatorio y hash PBKDF2
         String saltDemo = SeguridadUtils.generarSalt();
         String hashDemo = SeguridadUtils.hashPassword("Campo2026", saltDemo);
         ContentValues userDemo = new ContentValues();
@@ -128,37 +162,36 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
         userDemo.put("creado_en", fechaActual);
         db.insert(TABLA_USUARIOS, null, userDemo);
 
-        // Catálogo inicial de productos agrícolas de Campo Fresco
         insertarProducto(db, "Palta Hass Primera", "Frutas",
                 "Palta Hass cremosa de cosecha semanal, seleccionada lista para consumir.",
-                4800, 3890, 1, "kg", "img_palta", 35);
+                4800, 3890, 1, "kg", "img_palta", 35, "Valle de Quillota");
         insertarProducto(db, "Tomate Limachino", "Verduras",
                 "Tomate fresco de temporada, dulce y firme, ideal para ensaladas.",
-                2200, 1590, 1, "kg", "img_tomate", 50);
+                2200, 1590, 1, "kg", "img_tomate", 50, "Limache, Valparaíso");
         insertarProducto(db, "Lechuga Costina", "Verduras",
                 "Lechuga crujiente recién cosechada y lavada de campo.",
-                1200, 890, 1, "unidad", "img_lechuga", 40);
+                1200, 890, 1, "unidad", "img_lechuga", 40, "Valle del Maule");
         insertarProducto(db, "Frutillas del Sur", "Frutas",
                 "Bandeja de frutillas dulces seleccionadas a mano cada mañana.",
-                3600, 2790, 1, "bandeja 500g", "img_frutilla", 25);
+                3600, 2790, 1, "bandeja 500g", "img_frutilla", 25, "Osorno, Los Lagos");
         insertarProducto(db, "Manzana Fuji Roja", "Frutas",
                 "Manzana jugosa y crocante de huerto nacional.",
-                1990, 1990, 0, "kg", "img_manzana", 45);
+                1990, 1990, 0, "kg", "img_manzana", 45, "Curicó, Maule");
         insertarProducto(db, "Papa Chilota", "Tubérculos",
                 "Papa firme especial para cocer, horno o puré casero.",
-                1500, 1150, 1, "kg", "img_papa", 80);
+                1500, 1150, 1, "kg", "img_papa", 80, "Isla de Chiloé");
         insertarProducto(db, "Zanahoria Orgánica", "Verduras",
                 "Manojo de zanahorias tiernas sin químicos añadidos.",
-                1100, 1100, 0, "kg", "img_zanahoria", 60);
+                1100, 1100, 0, "kg", "img_zanahoria", 60, "Valle de Aconcagua");
         insertarProducto(db, "Limón Sutil", "Frutas",
                 "Limón aromático de cáscara fina y alto jugo.",
-                1900, 1490, 1, "kg", "img_limon", 55);
+                1900, 1490, 1, "kg", "img_limon", 55, "Pica, Tarapacá");
         insertarProducto(db, "Zapallo Camote", "Verduras",
                 "Trozo de zapallo dulce de pulpa naranja intensa para cazuelas y cremas.",
-                1400, 1400, 0, "kg", "img_zapallo", 30);
+                1400, 1400, 0, "kg", "img_zapallo", 30, "Colchagua");
         insertarProducto(db, "Cebolla Morada", "Tubérculos",
                 "Cebolla morada fresca de sabor suave para ensaladas y ceviche.",
-                1600, 1600, 0, "kg", "img_cebolla", 45);
+                1600, 1600, 0, "kg", "img_cebolla", 45, "Melipilla");
     }
 
     private void insertarProducto(
@@ -171,7 +204,8 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
             int enOferta,
             String unidad,
             String imagenRes,
-            int stock
+            int stock,
+            String origen
     ) {
         ContentValues cv = new ContentValues();
         cv.put("nombre", nombre);
@@ -183,6 +217,7 @@ public class CampoFrescoDbHelper extends SQLiteOpenHelper {
         cv.put("unidad", unidad);
         cv.put("imagen_res", imagenRes);
         cv.put("stock", stock);
+        cv.put("origen", origen);
         db.insert(TABLA_PRODUCTOS, null, cv);
     }
 }

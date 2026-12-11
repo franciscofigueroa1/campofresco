@@ -104,6 +104,40 @@ public final class SeguridadUtils {
         return tieneLetra && tieneDigito;
     }
 
+    /**
+     * Evalúa fortaleza de contraseña para retroalimentación visual al registrarse:
+     * 0 = vacía, 1 = débil, 2 = media, 3 = fuerte.
+     */
+    public static int evaluarFortalezaPassword(String password) {
+        if (password == null || password.isEmpty()) {
+            return 0;
+        }
+        boolean tieneMinus = false;
+        boolean tieneMayus = false;
+        boolean tieneDigito = false;
+        boolean tieneSimbolo = false;
+        for (int i = 0; i < password.length(); i++) {
+            char c = password.charAt(i);
+            if (Character.isLowerCase(c)) {
+                tieneMinus = true;
+            } else if (Character.isUpperCase(c)) {
+                tieneMayus = true;
+            } else if (Character.isDigit(c)) {
+                tieneDigito = true;
+            } else {
+                tieneSimbolo = true;
+            }
+        }
+        int tipos = (tieneMinus ? 1 : 0) + (tieneMayus ? 1 : 0) + (tieneDigito ? 1 : 0) + (tieneSimbolo ? 1 : 0);
+        if (password.length() < 6 || tipos < 2) {
+            return 1;
+        }
+        if (password.length() >= 10 && tipos >= 3) {
+            return 3;
+        }
+        return 2;
+    }
+
     public static String sanitizarTexto(String entrada, int largoMaximo) {
         if (entrada == null) {
             return "";

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,13 +15,14 @@ import com.google.android.material.button.MaterialButton;
 
 import cl.francisco.campofresco.R;
 import cl.francisco.campofresco.data.CarritoManager;
+import cl.francisco.campofresco.data.FavoritoDao;
 import cl.francisco.campofresco.data.ProductoDao;
 import cl.francisco.campofresco.model.Producto;
+import cl.francisco.campofresco.security.SessionManager;
 
 /**
- * Pantalla de detalle de un producto.
- * Recibe el ID por Intent, valida el stock real restante descontando el carrito
- * y devuelve la cantidad seleccionada a la pantalla principal.
+ * Pantalla de detalle de producto con origen agrícola, favorito persistente en SQLite
+ * y validación del stock disponible restante.
  */
 public class DetalleProductoActivity extends AppCompatActivity {
 
@@ -42,6 +44,8 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         long productoId = getIntent().getLongExtra(EXTRA_PRODUCTO_ID, -1L);
         ProductoDao productoDao = new ProductoDao(this);
+        FavoritoDao favoritoDao = new FavoritoDao(this);
+        SessionManager sessionManager = new SessionManager(this);
         producto = productoDao.obtenerPorId(productoId);
 
         if (producto == null) {
@@ -57,16 +61,19 @@ public class DetalleProductoActivity extends AppCompatActivity {
         TextView tvBarraSubtitulo = findViewById(R.id.tvBarraSubtitulo);
         MaterialButton btnBarraAccion = findViewById(R.id.btnBarraAccion);
         tvBarraTitulo.setText(producto.getNombre());
-        tvBarraSubtitulo.setText("Detalle del producto");
+        tvBarraSubtitulo.setText(producto.getOrigen());
         btnBarraAccion.setText(R.string.btn_volver);
         btnBarraAccion.setIconResource(R.drawable.ic_back);
         btnBarraAccion.setOnClickListener(v -> finish());
 
         ImageView ivImagen = findViewById(R.id.ivDetalleImagen);
+        ImageButton btnFavorito = findViewById(R.id.btnDetalleFavorito);
         TextView tvCategoria = findViewById(R.id.tvDetalleCategoria);
+        TextView tvOrigenChip = findViewById(R.id.tvDetalleOrigenChip);
         TextView tvOferta = findViewById(R.id.tvDetalleOferta);
         TextView tvNombre = findViewById(R.id.tvDetalleNombre);
         TextView tvDescripcion = findViewById(R.id.tvDetalleDescripcion);
+        TextView tvOrigen = findViewById(R.id.tvDetalleOrigen);
         TextView tvUnidad = findViewById(R.id.tvDetalleUnidad);
         TextView tvPrecioNormal = findViewById(R.id.tvDetallePrecioNormal);
         TextView tvPrecioVigente = findViewById(R.id.tvDetallePrecioVigente);
@@ -80,15 +87,30 @@ public class DetalleProductoActivity extends AppCompatActivity {
 
         ivImagen.setImageResource(FormatoUtils.resolverImagenProducto(this, producto.getImagenRes()));
         tvCategoria.setText(producto.getCategoria());
+        tvOrigenChip.setText(producto.getOrigen());
         tvNombre.setText(producto.getNombre());
         tvDescripcion.setText(producto.getDescripcion());
+        tvOrigen.setText(producto.getOrigen());
         tvUnidad.setText(producto.getUnidad());
         tvPrecioNormal.setText(FormatoUtils.formatearClp(producto.getPrecioNormal()));
         tvPrecioVigente.setText(FormatoUtils.formatearClp(producto.getPrecioVigente()));
 
+        long usuarioId = sessionManager.obtenerUsuarioId();
+        boolean esFavInicial = favoritoDao.esFavorito(usuarioId, producto.getId());
+        btnFavorito.setImageResource(esFavInicial ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
+        btnFavorito.setOnClickListener(v -> {
+            boolean ahoraFav = favoritoDao.alternarFavorito(usuarioId, producto.getId());
+            btnFavorito.setImageResource(ahoraFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
+            Toast.makeText(
+                    this,
+                    ahoraFav ? "Guardado en favoritos" : "Quitado de favoritos",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
         String textoStock = producto.getStock() + " " + producto.getUnidad();
         if (yaEnCarrito > 0) {
-            textoStock += " (" + yaEnCarrito + " en tu pedido)";
+            textoStock += " (" + yaEnCarrito + " en pedido)";
         }
         tvStock.setText(textoStock);
 
@@ -103,7 +125,7 @@ public class DetalleProductoActivity extends AppCompatActivity {
             btnMenos.setEnabled(false);
             btnMas.setEnabled(false);
             btnConfirmar.setEnabled(false);
-            btnConfirmar.setText(producto.getStock() <= 0 ? R.string.sin_stock : R.string.btn_agregar_al_pedido);
+            btnConfirmar.setText(producto.getStock() <= 0 ? R.string.sin_stock : R.string.stock_completo_en_pedido);
         }
 
         actualizarSubtotal();

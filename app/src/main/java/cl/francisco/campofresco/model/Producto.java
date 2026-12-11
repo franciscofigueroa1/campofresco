@@ -14,6 +14,7 @@ public class Producto {
     private final String unidad;
     private final String imagenRes;
     private final int stock;
+    private final String origen;
 
     public Producto(
             long id,
@@ -27,6 +28,22 @@ public class Producto {
             String imagenRes,
             int stock
     ) {
+        this(id, nombre, categoria, descripcion, precioNormal, precioOferta, enOferta, unidad, imagenRes, stock, "Producción local");
+    }
+
+    public Producto(
+            long id,
+            String nombre,
+            String categoria,
+            String descripcion,
+            int precioNormal,
+            int precioOferta,
+            boolean enOferta,
+            String unidad,
+            String imagenRes,
+            int stock,
+            String origen
+    ) {
         this.id = id;
         this.nombre = nombre;
         this.categoria = categoria;
@@ -37,6 +54,7 @@ public class Producto {
         this.unidad = unidad;
         this.imagenRes = imagenRes;
         this.stock = stock;
+        this.origen = (origen == null || origen.trim().isEmpty()) ? "Producción local" : origen.trim();
     }
 
     public long getId() {
@@ -77,6 +95,10 @@ public class Producto {
 
     public int getStock() {
         return stock;
+    }
+
+    public String getOrigen() {
+        return origen;
     }
 
     public int getPrecioVigente() {

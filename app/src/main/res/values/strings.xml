@@ -20,8 +20,15 @@
     <string name="btn_cerrar_sesion">Cerrar sesión</string>
     <string name="btn_salir">Salir</string>
     <string name="btn_volver">Volver</string>
-    <string name="demo_credenciales">Cuenta demo: cliente@campofresco.cl / Campo2026</string>
+    <string name="demo_credenciales">Demo: cliente@campofresco.cl / Campo2026</string>
     <string name="btn_rellenar">Rellenar</string>
+    <string name="fortaleza_vacia">Ingresa una clave de al menos 6 caracteres</string>
+    <string name="fortaleza_debil">Seguridad: Débil (combina letras y números)</string>
+    <string name="fortaleza_media">Seguridad: Media (válida para registro)</string>
+    <string name="fortaleza_fuerte">Seguridad: Fuerte</string>
+    <string name="cd_favorito">Marcar producto como favorito</string>
+    <string name="cosecha_titulo">COSECHA DESTACADA DE HOY</string>
+    <string name="label_origen_producto">Origen agrícola:</string>
 
     <string name="hint_buscar_producto">Buscar fruta o verdura...</string>
     <string name="btn_ver_ofertas">Ofertas</string>
@@ -29,6 +36,8 @@
     <string name="titulo_tabla_ofertas">Ofertas destacadas de hoy</string>
     <string name="titulo_catalogo">Catálogo de productos</string>
     <string name="sin_productos_filtro">No hay productos que coincidan con tu búsqueda.</string>
+    <string name="sin_favoritos_msg">Aún no tienes favoritos. Toca el corazón en cualquier producto para guardarlo.</string>
+    <string name="stock_completo_en_pedido">Todo el stock ya está en tu pedido</string>
     <string name="btn_agregar">Agregar</string>
     <string name="sin_stock">Agotado</string>
     <string name="btn_ir_al_pedido">Ver pedido</string>

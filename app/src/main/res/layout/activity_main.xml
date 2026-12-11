@@ -33,10 +33,74 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Buscador y filtro por categoría (EditText + Spinner) -->
+            <!-- Banner editorial Cosecha de Hoy -->
+            <LinearLayout
+                android:id="@+id/bannerCosechaHoy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_kraft"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/cosecha_titulo"
+                        android:src="@drawable/ic_leaf" />
+
+                    <TextView
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/cosecha_titulo"
+                        android:textColor="@color/cf_accent_orange"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCosechaAhorro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_oferta"
+                        android:fontFamily="@font/font_mono"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="2dp"
+                        android:text="@string/badge_oferta_placeholder"
+                        android:textColor="@color/cf_surface"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvCosechaNombre"
+                    style="@style/TextAppearance.CampoFresco.SectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:id="@+id/tvCosechaDetalle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/cf_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Buscador y Spinner de ordenamiento -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_search_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -53,7 +117,7 @@
                 <EditText
                     android:id="@+id/etBuscarProducto"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
                     android:hint="@string/hint_buscar_producto"
@@ -65,13 +129,27 @@
                     android:textSize="14sp" />
 
                 <Spinner
-                    android:id="@+id/spCategoria"
+                    android:id="@+id/spOrdenar"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:minWidth="116dp" />
+                    android:layout_height="40dp"
+                    android:minWidth="126dp" />
             </LinearLayout>
 
-            <!-- Accesos rápidos con iconos vectoriales -->
+            <!-- Chips táctiles de categoría -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/llChipsCategorias"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- Accesos rápidos y estado del sensor acelerómetro -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -79,135 +157,120 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSoloOfertas"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/btn_ver_ofertas"
-                    android:textSize="13sp"
-                    app:cornerRadius="10dp"
-                    app:icon="@drawable/ic_tag_offer"
-                    app:iconGravity="textStart"
-                    app:iconPadding="6dp"
-                    app:iconSize="16dp" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHistorialPedidos"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:text="@string/btn_mis_pedidos"
-                    android:textSize="13sp"
-                    app:cornerRadius="10dp"
+                    android:textSize="12sp"
+                    app:cornerRadius="8dp"
                     app:icon="@drawable/ic_receipt"
                     app:iconGravity="textStart"
                     app:iconPadding="6dp"
-                    app:iconSize="16dp" />
+                    app:iconSize="15dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSoloOfertas"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_ver_ofertas"
+                    android:textSize="12sp"
+                    app:cornerRadius="8dp"
+                    app:icon="@drawable/ic_tag_offer"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="15dp" />
             </LinearLayout>
 
-            <!-- Módulo de sensor acelerómetro -->
-            <androidx.cardview.widget.CardView
+            <!-- Sensor acelerómetro en tarjeta editorial -->
+            <LinearLayout
                 android:id="@+id/cardSensorAcelerometro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="@color/cf_green_light"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp">
+                android:background="@drawable/bg_card_editorial"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@string/sensor_titulo"
+                    android:src="@drawable/ic_sensor" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvSensorTitulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sensor_titulo"
+                        android:textColor="@color/cf_green_dark"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSensorEstado"
+                        style="@style/TextAppearance.CampoFresco.MonoMeta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/sensor_iniciando" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Tabla resumen de ofertas del día (TableLayout) -->
+            <LinearLayout
+                android:id="@+id/cardTablaOfertas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_editorial"
+                android:orientation="vertical"
+                android:padding="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="9dp">
+                    android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_marginEnd="10dp"
-                        android:contentDescription="@string/sensor_titulo"
-                        android:src="@drawable/ic_sensor" />
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/titulo_tabla_ofertas"
+                        android:src="@drawable/ic_tag_offer" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <TextView
+                        style="@style/TextAppearance.CampoFresco.SectionTitle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvSensorTitulo"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/sensor_titulo"
-                            android:textColor="@color/cf_green_dark"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/tvSensorEstado"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/sensor_iniciando"
-                            android:textColor="@color/cf_text_secondary"
-                            android:textSize="11sp" />
-                    </LinearLayout>
+                        android:text="@string/titulo_tabla_ofertas"
+                        android:textColor="@color/cf_accent_orange"
+                        android:textSize="15sp" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
 
-            <!-- Tabla resumen de ofertas del día (TableLayout) -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardTablaOfertas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/cf_surface"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
+                <TableLayout
+                    android:id="@+id/tablaOfertas"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
+                    android:layout_marginTop="8dp"
+                    android:stretchColumns="0" />
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginEnd="6dp"
-                            android:contentDescription="@string/titulo_tabla_ofertas"
-                            android:src="@drawable/ic_tag_offer" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/titulo_tabla_ofertas"
-                            android:textColor="@color/cf_accent_orange"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <TableLayout
-                        android:id="@+id/tablaOfertas"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:stretchColumns="0" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Título catálogo -->
+            <!-- Encabezado catálogo -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -225,13 +288,11 @@
 
                 <TextView
                     android:id="@+id/tvContadorResultados"
+                    style="@style/TextAppearance.CampoFresco.MonoMeta"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/cf_text_secondary"
-                    android:textSize="12sp" />
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- Catálogo visual (RecyclerView + CardView) -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvProductos"
                 android:layout_width="match_parent"

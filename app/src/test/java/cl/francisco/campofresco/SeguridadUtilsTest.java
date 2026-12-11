@@ -46,4 +46,13 @@ public class SeguridadUtilsTest {
         assertEquals("Hola Mundo", SeguridadUtils.sanitizarTexto("  Hola\u0000 Mundo  ", 20));
         assertEquals("12345", SeguridadUtils.sanitizarTexto("123456789", 5));
     }
+
+    @Test
+    public void evaluaFortalezaDePassword() {
+        assertEquals(0, SeguridadUtils.evaluarFortalezaPassword(""));
+        assertEquals(1, SeguridadUtils.evaluarFortalezaPassword("12345"));
+        assertEquals(1, SeguridadUtils.evaluarFortalezaPassword("sololetas"));
+        assertEquals(2, SeguridadUtils.evaluarFortalezaPassword("campo2026"));
+        assertEquals(3, SeguridadUtils.evaluarFortalezaPassword("CampoFresco2026!"));
+    }
 }

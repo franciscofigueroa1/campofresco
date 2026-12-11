@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
@@ -21,16 +22,20 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import cl.francisco.campofresco.data.CarritoManager;
+import cl.francisco.campofresco.data.FavoritoDao;
 import cl.francisco.campofresco.data.ProductoDao;
 import cl.francisco.campofresco.model.Producto;
 import cl.francisco.campofresco.security.SessionManager;
@@ -45,22 +50,35 @@ import cl.francisco.campofresco.ui.UiInsetsHelper;
 
 /**
  * Pantalla principal del catálogo de Campo Fresco.
- * Integra buscador, Spinner por categoría, TableLayout de ofertas, RecyclerView con CardView
- * y módulos UI reutilizables de encabezado y resumen del pedido.
+ * Integra banner rotativo Cosecha de Hoy, chips por categoría y favoritos, Spinner de ordenamiento,
+ * buscador en vivo, sensor acelerómetro, TableLayout de ofertas y RecyclerView con control inline.
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String[] CATEGORIAS = {
-            "Todos", "Ofertas", "Frutas", "Verduras", "Tubérculos"
+    private static final String[] CATEGORIAS_CHIPS = {
+            "Todos", "Ofertas", "Favoritos", "Frutas", "Verduras", "Tubérculos"
+    };
+
+    private static final String[] OPCIONES_ORDEN = {
+            "Ofertas primero",
+            "Menor precio",
+            "Mayor descuento",
+            "Nombre A-Z"
     };
 
     private SessionManager sessionManager;
     private ProductoDao productoDao;
+    private FavoritoDao favoritoDao;
     private CarritoManager carrito;
     private AcelerometroHelper acelerometroHelper;
 
     private ProductoAdapter productoAdapter;
-    private Spinner spCategoria;
+    private LinearLayout llChipsCategorias;
+    private LinearLayout bannerCosechaHoy;
+    private TextView tvCosechaAhorro;
+    private TextView tvCosechaNombre;
+    private TextView tvCosechaDetalle;
+    private Spinner spOrdenar;
     private EditText etBuscar;
     private TableLayout tablaOfertas;
     private TextView tvSensorEstado;
@@ -71,7 +89,13 @@ public class MainActivity extends AppCompatActivity {
     private CardView cardResumenCarrito;
 
     private String categoriaActiva = "Todos";
+    private int ordenActivo = ProductoDao.ORDEN_OFERTAS;
     private String textoBusqueda = "";
+    private Set<Long> favoritosUsuario = new HashSet<>();
+    private List<Producto> ofertasDestacadas = new ArrayList<>();
+    private int indiceCosecha = 0;
+    private Typeface tfBody;
+    private Typeface tfMono;
 
     private final ActivityResultLauncher<Intent> detalleLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -112,15 +136,18 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
         UiInsetsHelper.aplicarInsets(findViewById(android.R.id.content));
+
         productoDao = new ProductoDao(this);
+        favoritoDao = new FavoritoDao(this);
         carrito = CarritoManager.obtenerInstancia();
+        tfBody = ResourcesCompat.getFont(this, R.font.font_body);
+        tfMono = ResourcesCompat.getFont(this, R.font.font_mono);
 
         configurarBarraSuperior();
         inicializarControles();
+        construirChipsCategorias();
         inicializarSensor();
-        cargarTablaOfertas();
-        recargarCatalogo();
-        actualizarResumenCarrito();
+        recargarTodo();
     }
 
     @Override
@@ -130,9 +157,7 @@ public class MainActivity extends AppCompatActivity {
             acelerometroHelper.iniciar();
         }
         if (productoDao != null) {
-            cargarTablaOfertas();
-            recargarCatalogo();
-            actualizarResumenCarrito();
+            recargarTodo();
         }
     }
 
@@ -142,6 +167,15 @@ public class MainActivity extends AppCompatActivity {
             acelerometroHelper.detener();
         }
         super.onPause();
+    }
+
+    private void recargarTodo() {
+        favoritosUsuario = favoritoDao.obtenerIdsFavoritos(sessionManager.obtenerUsuarioId());
+        ofertasDestacadas = productoDao.listarOfertas();
+        actualizarBannerCosecha();
+        cargarTablaOfertas();
+        recargarCatalogo();
+        actualizarResumenCarrito();
     }
 
     private void configurarBarraSuperior() {
@@ -165,8 +199,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void inicializarControles() {
+        bannerCosechaHoy = findViewById(R.id.bannerCosechaHoy);
+        tvCosechaAhorro = findViewById(R.id.tvCosechaAhorro);
+        tvCosechaNombre = findViewById(R.id.tvCosechaNombre);
+        tvCosechaDetalle = findViewById(R.id.tvCosechaDetalle);
+        llChipsCategorias = findViewById(R.id.llChipsCategorias);
         etBuscar = findViewById(R.id.etBuscarProducto);
-        spCategoria = findViewById(R.id.spCategoria);
+        spOrdenar = findViewById(R.id.spOrdenar);
         tablaOfertas = findViewById(R.id.tablaOfertas);
         tvSensorEstado = findViewById(R.id.tvSensorEstado);
         tvContadorResultados = findViewById(R.id.tvContadorResultados);
@@ -180,9 +219,7 @@ public class MainActivity extends AppCompatActivity {
         productoAdapter = new ProductoAdapter(new ProductoAdapter.OnProductoListener() {
             @Override
             public void onVerDetalle(Producto producto) {
-                Intent intent = new Intent(MainActivity.this, DetalleProductoActivity.class);
-                intent.putExtra(DetalleProductoActivity.EXTRA_PRODUCTO_ID, producto.getId());
-                detalleLauncher.launch(intent);
+                abrirDetalleProducto(producto.getId());
             }
 
             @Override
@@ -191,33 +228,52 @@ public class MainActivity extends AppCompatActivity {
                 actualizarResumenCarrito();
                 productoAdapter.notifyDataSetChanged();
                 if (agregados > 0) {
-                    Toast.makeText(
-                            MainActivity.this,
-                            "+1 " + producto.getNombre() + " agregado al pedido",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    Toast.makeText(MainActivity.this, "+1 " + producto.getNombre(), Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(
-                            MainActivity.this,
-                            "Stock máximo alcanzado para " + producto.getNombre(),
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    Toast.makeText(MainActivity.this, "Stock máximo alcanzado", Toast.LENGTH_SHORT).show();
                 }
+            }
+
+            @Override
+            public void onCambiarCantidadInline(Producto producto, int nuevaCantidad) {
+                if (nuevaCantidad > producto.getStock()) {
+                    Toast.makeText(MainActivity.this, "Stock máximo: " + producto.getStock(), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                carrito.actualizarCantidad(producto.getId(), nuevaCantidad);
+                actualizarResumenCarrito();
+                productoAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onAlternarFavorito(Producto producto) {
+                boolean guardado = favoritoDao.alternarFavorito(sessionManager.obtenerUsuarioId(), producto.getId());
+                favoritosUsuario = favoritoDao.obtenerIdsFavoritos(sessionManager.obtenerUsuarioId());
+                if ("Favoritos".equals(categoriaActiva)) {
+                    recargarCatalogo();
+                } else {
+                    productoAdapter.actualizarFavoritos(favoritosUsuario);
+                }
+                Toast.makeText(
+                        MainActivity.this,
+                        guardado ? producto.getNombre() + " guardado en favoritos" : producto.getNombre() + " quitado de favoritos",
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         });
         rvProductos.setAdapter(productoAdapter);
 
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
+        ArrayAdapter<String> ordenAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
-                CATEGORIAS
+                OPCIONES_ORDEN
         );
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spCategoria.setAdapter(spinnerAdapter);
-        spCategoria.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        ordenAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spOrdenar.setAdapter(ordenAdapter);
+        spOrdenar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                categoriaActiva = CATEGORIAS[position];
+                ordenActivo = position;
                 recargarCatalogo();
             }
 
@@ -243,7 +299,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         MaterialButton btnSoloOfertas = findViewById(R.id.btnSoloOfertas);
-        btnSoloOfertas.setOnClickListener(v -> spCategoria.setSelection(1));
+        btnSoloOfertas.setOnClickListener(v -> seleccionarCategoria("Ofertas"));
 
         MaterialButton btnHistorial = findViewById(R.id.btnHistorialPedidos);
         btnHistorial.setOnClickListener(v ->
@@ -260,25 +316,88 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void construirChipsCategorias() {
+        llChipsCategorias.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        int padH = Math.round(14 * density);
+        int padV = Math.round(8 * density);
+        int marginEnd = Math.round(8 * density);
+
+        for (String cat : CATEGORIAS_CHIPS) {
+            TextView chip = new TextView(this);
+            chip.setText(cat);
+            chip.setTag(cat);
+            chip.setTextSize(12f);
+            chip.setPadding(padH, padV, padH, padV);
+            chip.setTypeface(ResourcesCompat.getFont(this, R.font.font_body), Typeface.BOLD);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            lp.setMarginEnd(marginEnd);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> seleccionarCategoria(cat));
+            llChipsCategorias.addView(chip);
+        }
+        actualizarEstiloChips();
+    }
+
+    private void seleccionarCategoria(String categoria) {
+        categoriaActiva = categoria;
+        actualizarEstiloChips();
+        recargarCatalogo();
+    }
+
+    private void actualizarEstiloChips() {
+        for (int i = 0; i < llChipsCategorias.getChildCount(); i++) {
+            View child = llChipsCategorias.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView tv = (TextView) child;
+                boolean activo = categoriaActiva.equals(tv.getTag());
+                tv.setBackgroundResource(activo ? R.drawable.bg_chip_selected : R.drawable.bg_chip_unselected);
+                tv.setTextColor(ContextCompat.getColor(
+                        this,
+                        activo ? R.color.cf_surface : R.color.cf_green_dark
+                ));
+            }
+        }
+    }
+
+    private void actualizarBannerCosecha() {
+        if (ofertasDestacadas.isEmpty()) {
+            bannerCosechaHoy.setVisibility(View.GONE);
+            return;
+        }
+        bannerCosechaHoy.setVisibility(View.VISIBLE);
+        int idx = Math.abs(indiceCosecha) % ofertasDestacadas.size();
+        Producto destacado = ofertasDestacadas.get(idx);
+
+        tvCosechaAhorro.setText("-" + destacado.getPorcentajeDescuento() + "%");
+        tvCosechaNombre.setText(destacado.getNombre() + " (" + FormatoUtils.formatearClp(destacado.getPrecioVigente()) + ")");
+        tvCosechaDetalle.setText(destacado.getOrigen() + " | " + destacado.getDescripcion());
+        bannerCosechaHoy.setOnClickListener(v -> abrirDetalleProducto(destacado.getId()));
+    }
+
     private void inicializarSensor() {
         acelerometroHelper = new AcelerometroHelper(this, new AcelerometroHelper.OnAcelerometroListener() {
             @Override
             public void onLectura(float x, float y, float z, float fuerzaG) {
                 tvSensorEstado.setText(String.format(
                         Locale.US,
-                        "Activo | X: %.1f  Y: %.1f  Z: %.1f  (%.2f G) | Agita para ver ofertas",
+                        "X:%5.1f  Y:%5.1f  Z:%5.1f  (%.2f G)",
                         x, y, z, fuerzaG
                 ));
             }
 
             @Override
             public void onAgitacionDetectada() {
-                spCategoria.setSelection(1);
-                cargarTablaOfertas();
-                recargarCatalogo();
+                indiceCosecha++;
+                actualizarBannerCosecha();
+                seleccionarCategoria("Ofertas");
                 Toast.makeText(
                         MainActivity.this,
-                        "Agitación detectada: ofertas de Campo Fresco actualizadas",
+                        "Agitación detectada: nueva oferta destacada de cosecha",
                         Toast.LENGTH_SHORT
                 ).show();
             }
@@ -293,63 +412,86 @@ public class MainActivity extends AppCompatActivity {
         tablaOfertas.removeAllViews();
 
         TableRow header = new TableRow(this);
-        header.setBackgroundColor(ContextCompat.getColor(this, R.color.cf_green_light));
+        header.setBackgroundColor(ContextCompat.getColor(this, R.color.cf_kraft));
         header.setPadding(8, 8, 8, 8);
-        header.addView(crearCelda("Producto", true, Gravity.START, R.color.cf_green_dark));
-        header.addView(crearCelda("Normal", true, Gravity.END, R.color.cf_green_dark));
-        header.addView(crearCelda("Oferta", true, Gravity.END, R.color.cf_green_dark));
-        header.addView(crearCelda("Dcto", true, Gravity.END, R.color.cf_green_dark));
+        header.addView(crearCelda("Producto", true, false, Gravity.START, R.color.cf_green_dark));
+        header.addView(crearCelda("Normal", true, true, Gravity.END, R.color.cf_green_dark));
+        header.addView(crearCelda("Oferta", true, true, Gravity.END, R.color.cf_green_dark));
+        header.addView(crearCelda("Dcto", true, true, Gravity.END, R.color.cf_green_dark));
         tablaOfertas.addView(header);
 
-        List<Producto> ofertas = productoDao.listarOfertas();
-        int limite = Math.min(4, ofertas.size());
+        int limite = Math.min(4, ofertasDestacadas.size());
         for (int i = 0; i < limite; i++) {
-            Producto p = ofertas.get(i);
+            Producto p = ofertasDestacadas.get(i);
             TableRow fila = new TableRow(this);
             fila.setPadding(8, 7, 8, 7);
             if (i % 2 == 1) {
                 fila.setBackgroundColor(ContextCompat.getColor(this, R.color.cf_green_row_alt));
             }
-            fila.setOnClickListener(v -> {
-                Intent intent = new Intent(this, DetalleProductoActivity.class);
-                intent.putExtra(DetalleProductoActivity.EXTRA_PRODUCTO_ID, p.getId());
-                detalleLauncher.launch(intent);
-            });
-            fila.addView(crearCelda(p.getNombre(), false, Gravity.START, R.color.cf_text_primary));
-            fila.addView(crearCelda(FormatoUtils.formatearClp(p.getPrecioNormal()), false, Gravity.END, R.color.cf_text_secondary));
-            fila.addView(crearCelda(FormatoUtils.formatearClp(p.getPrecioVigente()), true, Gravity.END, R.color.cf_green_dark));
-            fila.addView(crearCelda("-" + p.getPorcentajeDescuento() + "%", true, Gravity.END, R.color.cf_accent_orange));
+            fila.setOnClickListener(v -> abrirDetalleProducto(p.getId()));
+            fila.addView(crearCelda(p.getNombre(), false, false, Gravity.START, R.color.cf_text_primary));
+            fila.addView(crearCelda(FormatoUtils.formatearClp(p.getPrecioNormal()), false, true, Gravity.END, R.color.cf_text_secondary));
+            fila.addView(crearCelda(FormatoUtils.formatearClp(p.getPrecioVigente()), true, true, Gravity.END, R.color.cf_green_dark));
+            fila.addView(crearCelda("-" + p.getPorcentajeDescuento() + "%", true, true, Gravity.END, R.color.cf_accent_orange));
             tablaOfertas.addView(fila);
         }
     }
 
-    private TextView crearCelda(String texto, boolean negrita, int gravity, int colorRes) {
+    private TextView crearCelda(String texto, boolean negrita, boolean mono, int gravity, int colorRes) {
         TextView tv = new TextView(this);
         tv.setText(texto);
         tv.setGravity(gravity);
         tv.setTextSize(12f);
         tv.setPadding(6, 2, 6, 2);
         tv.setTextColor(ContextCompat.getColor(this, colorRes));
-        if (negrita) {
-            tv.setTypeface(null, Typeface.BOLD);
-        }
+        Typeface tf = mono ? tfMono : tfBody;
+        tv.setTypeface(tf, negrita ? Typeface.BOLD : Typeface.NORMAL);
         return tv;
     }
 
     private void recargarCatalogo() {
-        List<Producto> base = productoDao.listarPorCategoria(categoriaActiva);
+        List<Producto> base;
+        if ("Favoritos".equals(categoriaActiva)) {
+            base = new ArrayList<>();
+            for (Producto p : productoDao.listarTodos()) {
+                if (favoritosUsuario.contains(p.getId())) {
+                    base.add(p);
+                }
+            }
+        } else {
+            base = productoDao.listarPorCategoria(categoriaActiva);
+        }
+
         List<Producto> filtrados = new ArrayList<>();
         for (Producto p : base) {
             if (textoBusqueda.isEmpty()
                     || p.getNombre().toLowerCase(Locale.ROOT).contains(textoBusqueda)
                     || p.getDescripcion().toLowerCase(Locale.ROOT).contains(textoBusqueda)
-                    || p.getCategoria().toLowerCase(Locale.ROOT).contains(textoBusqueda)) {
+                    || p.getCategoria().toLowerCase(Locale.ROOT).contains(textoBusqueda)
+                    || p.getOrigen().toLowerCase(Locale.ROOT).contains(textoBusqueda)) {
                 filtrados.add(p);
             }
         }
-        productoAdapter.actualizarLista(filtrados);
-        tvContadorResultados.setText(filtrados.size() + " productos");
-        tvSinResultados.setVisibility(filtrados.isEmpty() ? View.VISIBLE : View.GONE);
+
+        List<Producto> ordenados = ProductoDao.ordenarLista(filtrados, ordenActivo);
+        productoAdapter.actualizarLista(ordenados, favoritosUsuario);
+        tvContadorResultados.setText(ordenados.size() + " ítems");
+        if (ordenados.isEmpty()) {
+            tvSinResultados.setText(
+                    "Favoritos".equals(categoriaActiva) && textoBusqueda.isEmpty()
+                            ? R.string.sin_favoritos_msg
+                            : R.string.sin_productos_filtro
+            );
+            tvSinResultados.setVisibility(View.VISIBLE);
+        } else {
+            tvSinResultados.setVisibility(View.GONE);
+        }
+    }
+
+    private void abrirDetalleProducto(long productoId) {
+        Intent intent = new Intent(MainActivity.this, DetalleProductoActivity.class);
+        intent.putExtra(DetalleProductoActivity.EXTRA_PRODUCTO_ID, productoId);
+        detalleLauncher.launch(intent);
     }
 
     private void actualizarResumenCarrito() {

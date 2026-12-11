@@ -10,14 +10,19 @@ import java.util.List;
 import cl.francisco.campofresco.model.Producto;
 
 /**
- * Consultas y actualización de stock sobre la tabla productos en SQLite.
+ * Consultas y utilidades de ordenamiento sobre la tabla productos en SQLite.
  */
 public class ProductoDao {
+
+    public static final int ORDEN_OFERTAS = 0;
+    public static final int ORDEN_MENOR_PRECIO = 1;
+    public static final int ORDEN_MAYOR_DESCUENTO = 2;
+    public static final int ORDEN_NOMBRE_AZ = 3;
 
     private static final String[] COLUMNAS = {
             "id", "nombre", "categoria", "descripcion",
             "precio_normal", "precio_oferta", "en_oferta",
-            "unidad", "imagen_res", "stock"
+            "unidad", "imagen_res", "stock", "origen"
     };
 
     private final CampoFrescoDbHelper dbHelper;
@@ -66,6 +71,26 @@ public class ProductoDao {
         }
     }
 
+    public static List<Producto> ordenarLista(List<Producto> entrada, int criterio) {
+        List<Producto> copia = new ArrayList<>(entrada);
+        copia.sort((a, b) -> {
+            switch (criterio) {
+                case ORDEN_MENOR_PRECIO:
+                    return Integer.compare(a.getPrecioVigente(), b.getPrecioVigente());
+                case ORDEN_MAYOR_DESCUENTO:
+                    int cmpDesc = Integer.compare(b.getPorcentajeDescuento(), a.getPorcentajeDescuento());
+                    return cmpDesc != 0 ? cmpDesc : a.getNombre().compareToIgnoreCase(b.getNombre());
+                case ORDEN_NOMBRE_AZ:
+                    return a.getNombre().compareToIgnoreCase(b.getNombre());
+                case ORDEN_OFERTAS:
+                default:
+                    int cmpOf = Boolean.compare(b.isEnOferta(), a.isEnOferta());
+                    return cmpOf != 0 ? cmpOf : a.getNombre().compareToIgnoreCase(b.getNombre());
+            }
+        });
+        return copia;
+    }
+
     private List<Producto> consultar(String where, String[] args, String orderBy) {
         List<Producto> resultado = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -89,7 +114,8 @@ public class ProductoDao {
                         c.getInt(6) == 1,
                         c.getString(7),
                         c.getString(8),
-                        c.getInt(9)
+                        c.getInt(9),
+                        c.getString(10)
                 ));
             }
         }
